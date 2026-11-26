@@ -116,7 +116,9 @@ assert 'return current;' in mode          # только для НЕ вшито�
 assert 'if (!isEmbeddedPort(level, pos, state)) return current;' in mode
 
 # ── Документы и локализация ────────────────────────────────────────────────
-current = (DOCS / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+live_current = (DOCS / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+current = (DOCS / 'archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CURRENT-STATE.md').read_text(encoding='utf-8')
+assert 'D-PORTMODE1 закрыта' in live_current and '### D-PORTMODE1 —' not in live_current
 history = (DOCS / 'HISTORY.md').read_text(encoding='utf-8')
 rules = (DOCS / 'RULES.md').read_text(encoding='utf-8')
 deferred = (DOCS / 'DEFFERED.md').read_text(encoding='utf-8')

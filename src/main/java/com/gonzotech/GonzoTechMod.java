@@ -239,7 +239,7 @@ public class GonzoTechMod {
         registrar.playToServer(
             CesiumBlastRequestPayload.TYPE,
             CesiumBlastRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(() -> {
+            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("cesium", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     // (#41, 0.3.267) частотная отсечка: взрыв меняет мир —
                     // не больше пары запросов на окно.
@@ -257,7 +257,7 @@ public class GonzoTechMod {
                         CesiumOreBlock.tryBlast(level, pos);
                     }
                 }
-            })
+            }))
         );
 
         // Кнопки GUI Плотника (0.3.256) — C2S id кнопки.
@@ -289,11 +289,11 @@ public class GonzoTechMod {
         registrar.playToServer(
             com.gonzotech.radiation.InventoryLedgerPayload.TYPE,
             com.gonzotech.radiation.InventoryLedgerPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(() -> {
+            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("ledger", () -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sender) {
                     com.gonzotech.radiation.RadiationSystem.acceptLedger(sender, payload.clientSum());
                 }
-            }));
+            })));
 
         // 0.3.291: гейт клиентских частей дебаггера кликов ([SET-SLOT], [SLOT-WRITE][C]).
         registrar.playToClient(

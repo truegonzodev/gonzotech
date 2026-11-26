@@ -178,7 +178,11 @@ assert len(ru) == len(en), (len(ru), len(en))
 
 # ── Документы: решения зафиксированы, а не только в чате ────────────────────
 docs = ROOT / 'docs'
-current = (docs / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+live_current = (docs / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+# The 337 closures aged out of CURRENT in 341; validate their exact prior
+# edition rather than requiring expired tasks to remain in the live queue.
+current = (docs / 'archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CURRENT-STATE.md').read_text(encoding='utf-8')
+assert 'D-PORTMODE1 закрыта' in live_current and '### D-PORTMODE1 —' not in live_current
 deferred = (docs / 'DEFFERED.md').read_text(encoding='utf-8')
 rules = (docs / 'RULES.md').read_text(encoding='utf-8')
 history = (docs / 'HISTORY.md').read_text(encoding='utf-8')

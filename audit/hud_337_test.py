@@ -123,7 +123,11 @@ for key in ('hud.gonzotech.wrench_port_mode.auto',
 assert '<?>' in ru['hud.gonzotech.wrench_clump_unknown']
 
 # ── 5. Документы приёмки внутри одного патча (version НЕ поднималась) ─────
-current = (DOCS / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+live_current = (DOCS / 'CURRENT-STATE.md').read_text(encoding='utf-8')
+# Verify the old retention text against the exact registered edition; 341 is
+# four patch versions after closure, so it must not remain an active heading.
+current = (DOCS / 'archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CURRENT-STATE.md').read_text(encoding='utf-8')
+assert 'HUD-FLOW2 закрыта' in live_current and '### HUD-FLOW2 —' not in live_current
 history = (DOCS / 'HISTORY.md').read_text(encoding='utf-8')
 rules = (DOCS / 'RULES.md').read_text(encoding='utf-8')
 audit = (DOCS / 'AUDIT.md').read_text(encoding='utf-8')

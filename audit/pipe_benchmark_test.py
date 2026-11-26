@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 from item_loaded_chunks_test import run
 from pipe_compare import read, compare
+import _ver
 
 PROBE = '''package com.gonzotech.machines.network;
 public class BenchmarkProbe {
@@ -40,6 +41,8 @@ if __name__ == '__main__':
             path=Path(tmp)/variant;path.write_text(result.stdout,encoding='utf8');paths.append(path)
         a=read(paths[0],'baseline');b=read(paths[1],'experimental')
         assert len(a)==len(b)==1 and a[0]['charges']=={'WIRE':1400,'HEAT':600}
+        patch = _ver.version().split('.')[-1]
+        assert a[0]['snapshot'] == f'pipe-II-{patch}-A' and b[0]['snapshot'] == f'pipe-II-{patch}-B'
         assert len(read(paths[0],'baseline',skip_ticks=0))==4
         report=compare(a,b)
         assert 'NODE_ITEMS/тик | 2.0000 | 2.0000' in report and 'короткая' in report

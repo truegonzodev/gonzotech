@@ -42,16 +42,17 @@ public final class PayloadFloodGuard {
         PayloadFloodWindow window;
         synchronized (WINDOWS) { window = WINDOWS.computeIfAbsent(connection, c -> new PayloadFloodWindow()); }
         PayloadFloodWindow.Admission admission = window.acquire(System.nanoTime(), limit);
+        com.gonzotech.core.validation.ServerValidation.guard(admission.name());
         if (admission == PayloadFloodWindow.Admission.EXCEEDED) {
             context.disconnect(Component.translatable("disconnect.gonzotech.payload_flood", limit));
             return;
         }
         if (admission != PayloadFloodWindow.Admission.ACCEPTED) return;
         try {
-            context.enqueueWork(() -> {
+            context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("guard_plotnick_fence", () -> {
                 // Once disconnected, don't replay the accepted backlog into world/menu state.
                 if (!window.isClosed()) work.run();
-            }).whenComplete((ignored, failure) -> window.release());
+            })).whenComplete((ignored, failure) -> window.release());
         } catch (RuntimeException | Error failure) {
             window.release();
             throw failure;

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CURRENT-STATE.md",
+      "sha256": "827aeb25547e9d83f44467d68827da889bc76caf1f301151017c7035a351c686",
+      "bytes": 31195,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/DEFFERED.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-DEFFERED.md",
+      "sha256": "69707c2d8fae74e2ac5b9898e09e6d3b2fe2453b34c127ab5744841c9050c6f8",
+      "bytes": 63127,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/HISTORY.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-HISTORY.md",
+      "sha256": "f3dd9c6d7bc01d807ab1aa31e1d6216794ed1b1ba73a1edfda70f7cf993d4f68",
+      "bytes": 1002840,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/AUDIT.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-AUDIT.md",
+      "sha256": "ebf63ead2688f4f21af07e9aae3aaa0e20b64335f71f51e085371032fb46a95e",
+      "bytes": 228501,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CAPABILITIES.md",
+      "sha256": "581557a32bbfcfaaf776cecf0807ab4220749c4b5a0b2cbbe3172cf2a6b28890",
+      "bytes": 77639,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/PSYCHE.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-PSYCHE.md",
+      "sha256": "1dc2a8873392e134b0c2f1a3936e4a38829e2ead5c718878333bc07d077fed6f",
+      "bytes": 40491,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/CHALKBOARD.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-CHALKBOARD.md",
+      "sha256": "1ab689d2976f7844fce34989e675ce5644e2ba0c9cedfcfec55d37789620d720",
+      "bytes": 10190,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/SCHOLAR_NOTES.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-SCHOLAR_NOTES.md",
+      "sha256": "364f40f7ed4b67a1a323350009d6e52d410a781e2a7ed072bec141a907731477",
+      "bytes": 7504,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/MACHINES.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-MACHINES.md",
+      "sha256": "d4c4e474fceb438ade49f172d9256fecb7a1919d717473499b0f7ce052b704fd",
+      "bytes": 72760,
+      "task": "diagnostic server validation 0.3.341"
+    },
+    {
+      "source": "docs/archive/README.md",
+      "source_commit": "6fe8079d0f8e5e47846eeadc79e5fd85680e7b20",
+      "snapshot": "docs/archive/editions/0.3.341/OUTDATED_BEFORE_VALIDATE341_docs-archive-README.md",
+      "sha256": "55621ca93599a424d3e7b0cc48deeb77e1c26fb4f0e2b75a6873e6561a892c47",
+      "bytes": 11791,
+      "task": "diagnostic server validation 0.3.341"
+    }
+  ]
+}

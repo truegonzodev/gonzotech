@@ -142,7 +142,7 @@ public final class NotesNetwork {
 
     public static void register(PayloadRegistrar registrar) {
         registrar.playToServer(FavoriteNotePayload.TYPE, FavoriteNotePayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("notes_favorite", () -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "notesFavorite", 20)) return;
                     int index = ScholarNotesContent.indexOfNumber(payload.pageId());
@@ -161,17 +161,17 @@ public final class NotesNetwork {
                         player.setData(ModAttachments.CHALKBOARD_PROGRESS, progress);
                     }
                     sendToPlayer(player);
-                }));
+                })));
 
         registrar.playToServer(
                 NotesRequestPayload.TYPE,
                 NotesRequestPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("notes_sync", () -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "notesSync", 4)) return;
                         sendToPlayer(player);
                     }
-                })
+                }))
         );
 
         registrar.playToClient(

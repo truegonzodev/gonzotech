@@ -178,24 +178,24 @@ public class ChalkboardNetwork {
         registrar.playToServer(
                 SyncRequestPayload.TYPE,
                 SyncRequestPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("board_sync", () -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "boardSync", 4)) return;
                         sendSyncToPlayer(player);
                     }
-                })
+                }))
         );
 
         // C2S: сердечко «доска резонанса открыта» (шкала стресса).
         registrar.playToServer(
                 BoardPresencePayload.TYPE,
                 BoardPresencePayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("board_presence", () -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "boardPresence", 3)) return;
                         com.gonzotech.core.psyche.PsycheStress.seenBoard(player);
                     }
-                })
+                }))
         );
 
         // C2S Save Expr & Drawing.  A save is not a trusted shortcut around claim validation:
@@ -203,24 +203,24 @@ public class ChalkboardNetwork {
         registrar.playToServer(
                 SaveExprPayload.TYPE,
                 SaveExprPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("board_save", () -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "boardSave", 4)) return;
                         handleSave(player, payload);
                     }
-                })
+                }))
         );
 
         // C2S Submit Solution
         registrar.playToServer(
                 SubmitPayload.TYPE,
                 SubmitPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("board_submit", () -> {
                     if (context.player() instanceof ServerPlayer player) {
                         if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "boardSubmit", 6)) return;
                         handleSubmission(player, payload.discoveryIndex(), payload.exprJson());
                     }
-                })
+                }))
         );
 
         // S2C Sync Data

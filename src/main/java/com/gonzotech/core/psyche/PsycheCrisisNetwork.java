@@ -92,11 +92,11 @@ public final class PsycheCrisisNetwork {
         registrar.playToServer(
                 ClickPayload.TYPE,
                 ClickPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
+                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("crisis_click", () -> {
                     if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
                         PsycheCrisis.onItemUsed(player);
                     }
-                })
+                }))
         );
     }
 

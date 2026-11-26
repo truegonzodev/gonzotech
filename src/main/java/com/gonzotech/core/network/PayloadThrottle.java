@@ -30,8 +30,12 @@ public final class PayloadThrottle {
             st[0] = tick;
             st[1] = 0;
         }
-        if (st[1] >= maxPerWindow) return false;
+        if (st[1] >= maxPerWindow) {
+            com.gonzotech.core.validation.ServerValidation.throttle(key, false);
+            return false;
+        }
         st[1]++;
+        com.gonzotech.core.validation.ServerValidation.throttle(key, true);
         return true;
     }
 

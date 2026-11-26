@@ -7,6 +7,9 @@ import os, subprocess, tempfile, sys, json, hashlib, re
 from _radiation_contracts import method
 ROOT=Path(__file__).resolve().parents[1];JAVA=ROOT/'src/main/java/com/gonzotech';FIX=ROOT/'audit/fixtures/payload_ingress'
 STUBS={
+# Ingress invariants are tested with validation disabled; the active diagnostic is
+# executed separately in server_validation_341_test.py.
+'com/gonzotech/core/validation/ServerValidation.java':'package com.gonzotech.core.validation;public class ServerValidation{public static void guard(String s){}public static Runnable wrap(String s,Runnable r){return r;}}',
 'com/gonzotech/GonzoTechMod.java':'package com.gonzotech;public class GonzoTechMod{public static final String MOD_ID="gonzotech";}',
 'net/minecraft/network/Connection.java':'package net.minecraft.network;public class Connection{public boolean connected=true;public boolean isConnected(){return connected;}}',
 'net/minecraft/network/FriendlyByteBuf.java':'package net.minecraft.network;public class FriendlyByteBuf{}',

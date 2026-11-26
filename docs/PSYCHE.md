@@ -343,3 +343,6 @@ PlayerPsyche — codec attachment ModPsycheAttachments.PSYCHE с copyOnDeath. Ps
 Текущая регистрация PsycheCrisisNetwork.ClickPayload (crisis_click) ставит в enqueueWork вызов PsycheCrisis.onItemUsed. Название PsycheCrisisNetworkClickPayload в исходном пакете — обозначение этого сигнала, не отдельный найденный класс. Source-риск не доказывает дюп/краш/DoS и пока не исправлен. В текущей [D-SEC1](CURRENT-STATE.md#d-sec1) нужно отделить server-confirmed action от client notification, проверить состояние/rate/replay/одно наказание на подтверждённое действие; при отсутствии server truth выбор протокола вынести отдельно. Пороги, вероятности и последствия кризиса не менять в транспортной защите. Старые uncategorized задачи психики сюда не добавлены.
 
 Предыдущая редакция профиля: [до синхронизации пакетов332](archive/editions/0.3.332/OUTDATED_BEFORE_AUTHOR_SYNC332_PSYCHE.md); причина и границы — [HISTORY](HISTORY.md#author-sync332).
+
+
+0.3.341: временный `/gonzotech validate-03341` считает приход `crisis_click` в серверный обработчик; это клиентское уведомление, не доказательство реального нажатия. Кризисные пороги/шанс/последствия не менялись. [Границы](AUDIT.md#validate-03341).
