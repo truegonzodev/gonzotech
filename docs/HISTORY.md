@@ -8,6 +8,31 @@
 
 ## Версионные записи
 
+<a id="sec342"></a>
+## 0.3.342 — критический серверный проход и горячий вольфрам
+
+База 0b67479d (0.3.341), 26.11.2026. Автор ограничил работу критическими дырами, серверной защитой/валидацией и мультиплеером; обычная оптимизация/новый контент вне текущего пакета, D-PERF12 возвращена в DEFFERED с полным планом. PIPE-II-DESIGN снята с четырёхпатчевого удержания при 342, остаётся закрытой. SEC342 реализована, игровая приёмка и полный серверный аудит остаются открытыми; прежние приёмки не переоткрыты.
+
+13 общих C2S получили NETWORK + per-connection pending guard с отдельным серверным лимитом 128, без изменения существующего rate throttle; Plotnick/Fence остаются в своей группе. Новый guard после decode, до постановки работы, закрывает соединение при переполнении и не проигрывает свой backlog после disconnect/logout/stop; исключения освобождают допуск. Это не защита Netty/decode/ванильного flood/всех соединений суммарно. Лог 341 показывает max_in_flight общих отдельных маршрутов 1, старой группы 3: выбран запас, не доказан универсальный оптимальный порог. Обновлён отчёт прежней команды validate-03341: version342 и отдельные queue-счётчики. PipeExperiment snapshot маркирован 342, B сохранён.
+
+Ответ автора «Привязать к ванильному взмаху»: удалены crisis_click и клиентский отправитель; Mixin TAIL handleAnimate после server-thread проверки, только MAIN_HAND. onItemUsed: одна попытка/игрок/тик вместе с ПКМ, dead исключён. Шанс 1,8%, порог >56%, сама перестановка и физика радиации не изменены. Ванильный взмах не доказывает физическую мышь.
+
+У HUD закрыты чтения незагруженных целей/области; FormedPorts проверяет доступность firebox/root, вольфрам — соседних carriers/льда. Автор уточнил: горячий отсоединённый вольфрам показывает HUD; active = подключение ИЛИ положительный GTH, включая дробный. BE уже сохранял и охлаждал тепло; исправлен флаг ответа, формат/баланс не изменялись. Добавлен нативный сценарий сохранения и отключения.
+
+Полные заменённые профили: [OUTDATED](archive/editions/0.3.341-security342/README.md), Git/hash/bytes. Синхронизированы CURRENT/DEFFERED/CAPABILITIES/PSYCHE/CHALKBOARD/SCHOLAR_NOTES/MACHINES/MULTIBLOCK и AUDIT. Предыдущие исходниковые выводы MP-CORE341 сохраняются с пометкой базы; полный мультиплеер не объявлен проверенным.
+
+Проверки этого шага и промежуточные ошибки стенда фиксируются в [AUDIT342](AUDIT.md#sec342). Первичная сборка успешна; первый native-прогон упал на двух новых helper-login и двух старых tooltip_gates тестах; второй — на неправильной величине crisis в новом стенде и тех же двух старых. Стенд исправлен на реальный ServerPlayer/listener без login и POINT_MAX, production-пороги не ослаблены. Это не успешная приёмка прежних прогонов.
+
+
+
+**Финальные проверки 0.3.342:** полный набор 109 audit-сьютов проверен с Windows-adapter (JDK21/javac вместо ECJ; нормализация архивного CRLF только при совпадении зарегистрированного SHA). После устранения ошибок окружения (Pillow, cwd и argv unittest) и обновления двух устаревших пинов — 108 PASS; один docs_snapshots_test не завершён: 11/13 тестов прошли, две проверки symlink получили Windows error 1314 (нет привилегии создания symlink), не ошибки содержимого snapshots. Не выдавать это за 109/109. Из реальных пинов исправлены удалённый attackWasDown и snapshot-метка 342. Новая конфигурация pendingRequestLimit включена в config-double, старый floodRequestThreshold не ослаблен.
+
+Нативный третий запуск: **37 тестов, 35 PASS, 2 FAIL**. Все три новых ServerSecurityGameTests PASS: реальный vanilla handler/Mixin/два ServerPlayer/сохранность количества; пять unloaded HUD handlers; вольфрам cold-connected/hot-disconnected/save-load/cooling/fractional остаток. Два прежних FAIL — reformedstructurerejectsoldmenu и replacedsheathrejectsbeforecursordebit, оба на helper-login `Payload gonzotech:tooltip_gates may not be sent to the client!`; этот прогон не подтверждает их меню-сценарии. Первые два промежуточных прогона с ошибками нового стенда сохранены, они не объявлены успешными. Подключённых игровых клиентов не было.
+
+Дополнительно: старый Plotnick/Fence ingress 4447 assertions, 7 mutants и 3 точных historical negatives PASS; новый queue/crisis 149 queue assertions + extracted-body checks, 5 mutants PASS; диагностика 33 PASS; second_pass 9616 PASS; typecheck 67 production files/168 API doubles PASS. docs_structure: 220 snapshot hashes/bytes/Git, 75 legacy-оригиналов PASS; doc_links: 2138 ссылок, 0 битых. Это разные уровни доказательств. Полные логи/артефактный манифест — локально audit/reports/0.3.342 (служебная игнорируемая папка), результаты также зафиксированы в HISTORY.
+
+Финальный `gradle build --offline --no-configuration-cache` — PASS. Проверен JAR `build/libs/gonzotech-0.3.342.jar`: версия, новый guard/Mixin и отсутствие удалённого ClickPayload; SHA-256 `b944b62f681e42e5ace86b8cef8280225fbf61cf680383fd8387f1333ff51eb8`. Клиент и сервер нужно обновлять одной версией, состав C2S изменился.
+
 <a id="multi-rad-author341"></a>
 ## 0.3.341 — решение автора по нескольким игрокам и серверным границам
 

@@ -11,7 +11,7 @@ expected = {
     'GonzoTechMod:InventoryLedgerPayload', 'ChalkboardNetwork:SyncRequestPayload',
     'ChalkboardNetwork:BoardPresencePayload', 'ChalkboardNetwork:SaveExprPayload',
     'ChalkboardNetwork:SubmitPayload', 'NotesNetwork:FavoriteNotePayload',
-    'NotesNetwork:NotesRequestPayload', 'PsycheCrisisNetwork:ClickPayload',
+    'NotesNetwork:NotesRequestPayload',
     'PipeFlowNetwork:RequestPayload', 'PipeFlowNetwork:AllFlowRequestPayload',
     'PipeFlowNetwork:ItemFlowRequestPayload', 'PipeFlowNetwork:FilterStorageRequestPayload',
     'PipeFlowNetwork:TungstenAbsorberRequestPayload', 'RadiationViewNetwork:Fence',
@@ -34,4 +34,12 @@ plot = (JAVA / 'com/gonzotech/machines/menu/PlotnickButtonPayload.java').read_te
 assert re.search(r'executesOn\(net\.neoforged\.neoforge\.network\.registration\.HandlerThread\.NETWORK\)\s*\.playToServer\(\s*com\.gonzotech\.machines\.menu\.PlotnickButtonPayload\.TYPE', mod)
 assert re.search(r'executesOn\(net\.neoforged\.neoforge\.network\.registration\.HandlerThread\.NETWORK\)\s*\.playToServer\(\s*Fence\.TYPE,\s*Fence\.CODEC,\s*\(v, c\) -> com\.gonzotech\.core\.network\.PayloadFloodGuard\.enqueue', view)
 assert 'PayloadFloodGuard.enqueue(context' in plot
-print('C2S inventory: 16 registrations, documented; existing NETWORK/pre-enqueue routes retained (source-only) PASS')
+print('C2S inventory: 15 registrations, documented; existing NETWORK/pre-enqueue routes retained (source-only) PASS')
+
+# Every current route must enter at NETWORK, before NeoForge's implicit enqueue.
+for path in JAVA.rglob('*.java'):
+    source = path.read_text(encoding='utf-8')
+    for hit in re.finditer(r'\.playToServer\s*\(', source):
+        prefix = source[max(0,hit.start()-130):hit.start()]
+        assert 'HandlerThread.NETWORK)' in prefix, path
+assert sum(p.read_text(encoding='utf-8').count('PayloadQueueGuard.enqueue(context,') for p in JAVA.rglob('*.java')) == 13

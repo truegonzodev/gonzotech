@@ -319,10 +319,16 @@ public final class PsycheCrisis {
      * ПКМ по предмету/блоку/сущности. Шанс {@value #SWAP_CHANCE} — предмет в руке меняется
      * местами со случайным предметом инвентаря.
      */
+    private static final Map<ServerPlayer, Integer> LAST_USE_TICK = new java.util.WeakHashMap<>();
+
     public static void onItemUsed(ServerPlayer player) {
-        if (player.isCreative() || player.isSpectator() || percent(player) <= SWAP_MIN_PERCENT) {
+        if (player.isDeadOrDying() || player.isCreative() || player.isSpectator() || percent(player) <= SWAP_MIN_PERCENT) {
             return;
         }
+        // One trial per player tick, shared with right-click hooks: a swing packet
+        // burst (or right-click followed by its swing) cannot reroll the same step.
+        Integer previous = LAST_USE_TICK.put(player, player.tickCount);
+        if (previous != null && previous == player.tickCount) return;
         if (RNG.nextDouble() >= SWAP_CHANCE) {
             return;
         }
@@ -433,6 +439,7 @@ public final class PsycheCrisis {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            LAST_USE_TICK.remove(player);
             forget(player.getUUID());
         }
     }

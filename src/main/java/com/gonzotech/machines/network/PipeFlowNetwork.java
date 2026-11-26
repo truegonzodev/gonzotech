@@ -267,15 +267,15 @@ public final class PipeFlowNetwork {
     }
 
     public static void register(PayloadRegistrar registrar) {
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             RequestPayload.TYPE,
             RequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("pipe_flow", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "pipe_flow", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "pipeFlow", 8)) return;
                     respond(player, payload.pos(), payload.typeId());
                 }
-            })));
+            }));
 
         registrar.playToClient(
             FlowPayload.TYPE,
@@ -283,15 +283,15 @@ public final class PipeFlowNetwork {
             (payload, context) -> context.enqueueWork(() ->
                 com.gonzotech.machines.client.WrenchHud.acceptFlow(payload)));
 
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             AllFlowRequestPayload.TYPE,
             AllFlowRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("pipe_all", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "pipe_all", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "pipeFlowAll", FLOW_REQUESTS_PER_WINDOW)) return;
                     respondAll(player, payload.pos(), payload.probe());
                 }
-            })));
+            }));
 
         registrar.playToClient(
             PortInfoPayload.TYPE,
@@ -299,15 +299,15 @@ public final class PipeFlowNetwork {
             (payload, context) -> context.enqueueWork(() ->
                 com.gonzotech.machines.client.WrenchHud.acceptPortInfo(payload)));
 
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             ItemFlowRequestPayload.TYPE,
             ItemFlowRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("pipe_item", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "pipe_item", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "pipeItemFlow", FLOW_REQUESTS_PER_WINDOW)) return;
                     respondItemFlow(player, payload.pos());
                 }
-            })));
+            }));
 
         registrar.playToClient(
             ItemFlowPayload.TYPE,
@@ -315,15 +315,15 @@ public final class PipeFlowNetwork {
             (payload, context) -> context.enqueueWork(() ->
                 com.gonzotech.machines.client.WrenchHud.acceptItemFlow(payload)));
 
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             FilterStorageRequestPayload.TYPE,
             FilterStorageRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("pipe_filter", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "pipe_filter", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "pipeFilter", 8)) return;
                     respondFilterStorage(player, payload.pos());
                 }
-            })));
+            }));
 
         registrar.playToClient(
             FilterStoragePayload.TYPE,
@@ -331,15 +331,15 @@ public final class PipeFlowNetwork {
             (payload, context) -> context.enqueueWork(() ->
                 com.gonzotech.machines.client.WrenchHud.acceptFilterStorage(payload)));
 
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             TungstenAbsorberRequestPayload.TYPE,
             TungstenAbsorberRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("pipe_tungsten", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "pipe_tungsten", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     if (!com.gonzotech.core.network.PayloadThrottle.allow(player, "pipeTungsten", 8)) return;
                     respondTungstenAbsorber(player, payload.pos());
                 }
-            })));
+            }));
 
         registrar.playToClient(
             TungstenAbsorberPayload.TYPE,
@@ -372,6 +372,7 @@ public final class PipeFlowNetwork {
         ServerLevel level = player.serverLevel();
         if (pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > MAX_DISTANCE_SQR) return;
         com.gonzotech.core.validation.ServerValidation.pipeRead(level, pos, false);
+        if (level.isOutsideBuildHeight(pos) || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PipeCarrier carrier)) return;
         int owner = com.gonzotech.machines.FormedPorts.ownerId(level, pos, state);
@@ -386,6 +387,7 @@ public final class PipeFlowNetwork {
                         if (dx == 0 && dy == 0 && dz == 0) continue;
                         BlockPos near = pos.offset(dx, dy, dz);
                         com.gonzotech.core.validation.ServerValidation.pipeRead(level, near, true);
+                        if (level.isOutsideBuildHeight(near) || level.getChunkSource().getChunkNow(near.getX() >> 4, near.getZ() >> 4) == null) continue;
                         BlockState nearState = level.getBlockState(near);
                         if (!(nearState.getBlock() instanceof PipeCarrier)) continue;
                         PacketDistributor.sendToPlayer(player, new PortInfoPayload(near,
@@ -419,6 +421,7 @@ public final class PipeFlowNetwork {
         ServerLevel level = player.serverLevel();
         if (pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > MAX_DISTANCE_SQR) return;
         com.gonzotech.core.validation.ServerValidation.pipeRead(level, pos, false);
+        if (level.isOutsideBuildHeight(pos) || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         BlockState state = level.getBlockState(pos);
         if (typeId < 0 || typeId >= PipeType.values().length) return;
         PipeType pipeType = PipeType.values()[typeId];
@@ -465,6 +468,7 @@ public final class PipeFlowNetwork {
         ServerLevel level = player.serverLevel();
         if (pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > MAX_DISTANCE_SQR) return;
         com.gonzotech.core.validation.ServerValidation.pipeRead(level, pos, false);
+        if (level.isOutsideBuildHeight(pos) || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof PipeCarrier carrier) || !carrier.carries(state, PipeType.ITEM)) return;
 
@@ -491,6 +495,7 @@ public final class PipeFlowNetwork {
         ServerLevel level = player.serverLevel();
         if (pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > MAX_DISTANCE_SQR) return;
         com.gonzotech.core.validation.ServerValidation.pipeRead(level, pos, false);
+        if (level.isOutsideBuildHeight(pos) || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         if (!(level.getBlockState(pos).getBlock() instanceof ItemFilterBlock)) return;
         if (!(level.getBlockEntity(pos) instanceof ItemFilterBlockEntity filter)) return;
 
@@ -516,10 +521,11 @@ public final class PipeFlowNetwork {
         ServerLevel level = player.serverLevel();
         if (pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > MAX_DISTANCE_SQR) return;
         com.gonzotech.core.validation.ServerValidation.pipeRead(level, pos, false);
+        if (level.isOutsideBuildHeight(pos) || level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return;
         if (!level.getBlockState(pos).is(ModBlocks.TUNGSTEN_ABSORBER.get())) return;
         if (!(level.getBlockEntity(pos) instanceof TungstenAbsorberBlockEntity absorber)) return;
         PacketDistributor.sendToPlayer(player, new TungstenAbsorberPayload(
-            pos, absorber.storedGth(), absorber.hasHeatCarrierConnection()));
+            pos, absorber.storedGth(), absorber.isActive()));
     }
 
     }

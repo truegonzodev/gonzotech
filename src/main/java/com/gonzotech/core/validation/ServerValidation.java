@@ -36,7 +36,7 @@ public final class ServerValidation {
             return 0;
         }
         active = new ValidationMetrics(); long now = System.nanoTime(); deadline = now + DURATION; nextReport = now + 60_000_000_000L;
-        LOG.info("[GT-VALIDATE-03341] START version=0.3.341 duration=300s; no payloads or player IDs; security coverage is observation only");
+        LOG.info("[GT-VALIDATE-03341] START version=0.3.342 duration=300s; no payloads or player IDs; security coverage is observation only");
         source.sendSuccess(() -> Component.literal("[GT validate] Профиль запущен на 5 минут. Остановить: /gonzotech validate-03341 stop"), false);
         source.sendSuccess(() -> Component.literal("[GT validate] 1. Постойте 30 секунд в обычном месте, затем поиграйте как обычно."), false);
         source.sendSuccess(() -> Component.literal("[GT validate] 2. Наводите ключ на трубы/узлы и фильтр, откройте доску и заметки, при переключении избранного верните прежнее состояние."), false);
@@ -81,6 +81,7 @@ public final class ServerValidation {
             finally { m.finish(route, begin, System.nanoTime(), failed); }
         };
     }
+    public static void queue(int admission) { ValidationMetrics m = active; if (m != null) m.queue(admission); }
     public static void guard(String result) { ValidationMetrics m = active; if (m != null) m.guard(result); }
     public static void throttle(String key, boolean allowed) {
         ValidationMetrics m = active; if (m == null) return;

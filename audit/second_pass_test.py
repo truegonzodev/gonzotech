@@ -673,17 +673,17 @@ import java.util.*;
 public class SecondPassHarness {
     static int checks;
     static void check(boolean ok) { checks++; if(!ok) throw new AssertionError("check "+checks); }
-    static boolean fakeDeath, attackWasDown;
+    static boolean fakeDeath;
     static Object fakeDeathCause;
     static int lockTicks,frame;
     static float lockedYaw,lockedPitch;
     static boolean matches(ItemFilterBlockEntity be, ItemStack stack) { return be.matched; }
     public static void main(String[] args) {
         for(int i=0;i<100;i++) {
-            fakeDeath=attackWasDown=true;fakeDeathCause=new Object();lockTicks=6;frame=42;lockedYaw=90;lockedPitch=45;
+            fakeDeath=true;fakeDeathCause=new Object();lockTicks=6;frame=42;lockedYaw=90;lockedPitch=45;
             PsycheNetwork.CLIENT_DATA=new Object();
             onLogout(new ClientPlayerNetworkEvent.LoggingOut());
-            check(!fakeDeath && !attackWasDown && fakeDeathCause==null && lockTicks==0 && frame==0);
+            check(!fakeDeath && fakeDeathCause==null && lockTicks==0 && frame==0);
             check(lockedYaw==0 && lockedPitch==0 && PsycheNetwork.CLIENT_DATA==null);
             onLogout(new ClientPlayerNetworkEvent.LoggingOut());check(!fakeDeath); // idempotent, no mouse access
         }

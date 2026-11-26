@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_CURRENT-STATE.md",
+      "sha256": "2413abf3059488d0d0a956bef2b1b28258879eed3beec1d63db3d666a95ed979",
+      "bytes": 30709,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/DEFFERED.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_DEFFERED.md",
+      "sha256": "acb48611607515fbec45848a96523973fbf4b40844571e0a30c764e959d67bda",
+      "bytes": 63086,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_CAPABILITIES.md",
+      "sha256": "998e2515345be0e8eb884254215f1cd52a2ea5f26e768dd0e9b2596251586277",
+      "bytes": 79469,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/PSYCHE.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_PSYCHE.md",
+      "sha256": "7eef6cee164fb125b149283933f3d9af8658674e926408d7262f16966fcefc7d",
+      "bytes": 41165,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/CHALKBOARD.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_CHALKBOARD.md",
+      "sha256": "7fc3917dd1eded24d1188365695dc8ad8ce5cd5d02a9490fb222030df056ec42",
+      "bytes": 10857,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/SCHOLAR_NOTES.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_SCHOLAR_NOTES.md",
+      "sha256": "28ad5cde954f19ffd6039ef6c09269d19ae1f175d243d14f355fca39b8297076",
+      "bytes": 8171,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/MACHINES.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_MACHINES.md",
+      "sha256": "463f74a32172f91c0b2e51d7dc59bb38a7749da22acc86368588541be14a7902",
+      "bytes": 73745,
+      "task": "SEC342 server protection and tungsten HUD"
+    },
+    {
+      "source": "docs/MULTIBLOCK.md",
+      "source_commit": "0b67479d7bbd33a4fdc38fdc78b80a1c92e591a9",
+      "snapshot": "docs/archive/editions/0.3.341-security342/OUTDATED_BEFORE_SEC342_MULTIBLOCK.md",
+      "sha256": "74b6b151ca4e646e463f44c2959e6132a53d189afeb93b16a6bf31d31561432c",
+      "bytes": 36184,
+      "task": "SEC342 server protection and tungsten HUD"
+    }
+  ]
+}

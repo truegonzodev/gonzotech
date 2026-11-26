@@ -47,6 +47,9 @@ public class GonzoTechMod {
         modEventBus.addListener(com.gonzotech.core.network.PayloadFloodGuard::onConfigLoading);
         modEventBus.addListener(com.gonzotech.core.network.PayloadFloodGuard::onConfigReloading);
         modEventBus.addListener(com.gonzotech.core.network.PayloadFloodGuard::onConfigUnloading);
+        modEventBus.addListener(com.gonzotech.core.network.PayloadQueueGuard::onConfigLoading);
+        modEventBus.addListener(com.gonzotech.core.network.PayloadQueueGuard::onConfigReloading);
+        modEventBus.addListener(com.gonzotech.core.network.PayloadQueueGuard::onConfigUnloading);
 
         // Жидкости регистрируются ДО блоков: LiquidBlock расплавленного кориума
         // берёт источник жидкости из уже заполненного регистра при своём событии.
@@ -236,10 +239,10 @@ public class GonzoTechMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             CesiumBlastRequestPayload.TYPE,
             CesiumBlastRequestPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("cesium", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "cesium", () -> {
                 if (context.player() instanceof ServerPlayer player) {
                     // (#41, 0.3.267) частотная отсечка: взрыв меняет мир —
                     // не больше пары запросов на окно.
@@ -257,7 +260,7 @@ public class GonzoTechMod {
                         CesiumOreBlock.tryBlast(level, pos);
                     }
                 }
-            }))
+            })
         );
 
         // Кнопки GUI Плотника (0.3.256) — C2S id кнопки.
@@ -286,14 +289,14 @@ public class GonzoTechMod {
         // Эффекты кризиса: фиксация камеры, ложный экран смерти, ЛКМ-«использование предмета».
         com.gonzotech.core.psyche.PsycheCrisisNetwork.register(registrar);
 
-        registrar.playToServer(
+        registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(
             com.gonzotech.radiation.InventoryLedgerPayload.TYPE,
             com.gonzotech.radiation.InventoryLedgerPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("ledger", () -> {
+            (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "ledger", () -> {
                 if (context.player() instanceof net.minecraft.server.level.ServerPlayer sender) {
                     com.gonzotech.radiation.RadiationSystem.acceptLedger(sender, payload.clientSum());
                 }
-            })));
+            }));
 
         // 0.3.291: гейт клиентских частей дебаггера кликов ([SET-SLOT], [SLOT-WRITE][C]).
         registrar.playToClient(

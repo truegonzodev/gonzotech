@@ -66,6 +66,7 @@ public final class FormedPorts {
             for (int dz = -1; dz <= 1; dz++) {
                 if (!BlastFurnaceLayout.isNodeCell(dx, 0, dz)) continue;
                 BlockPos fireboxPos = pos.offset(-dx, 0, -dz);
+                if (level.getChunkSource().getChunkNow(fireboxPos.getX() >> 4, fireboxPos.getZ() >> 4) == null) continue;
                 if (level.getBlockEntity(fireboxPos) instanceof FireboxBlockEntity firebox
                     && firebox.isBlastFormed()
                     && BlastFurnaceStructure.nodePositions(level, fireboxPos).contains(pos)) {
@@ -76,6 +77,7 @@ public final class FormedPorts {
         // Литографическая фабрика: позиция в индексе сформированного контроллера.
         BlockPos root = SiliconFactoryStructure.controllerAt(level, pos);
         if (root != null
+            && level.getChunkSource().getChunkNow(root.getX() >> 4, root.getZ() >> 4) != null
             && level.getBlockEntity(root) instanceof SiliconFactoryBlockEntity controller
             && controller.isFormed()) {
             return OWNER_SILICON_FACTORY;

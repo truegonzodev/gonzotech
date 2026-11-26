@@ -31,6 +31,7 @@
     "BiomeSourcePossibleBiomesDesolationMixin",
     "ChunkDecorationDesolationMixin",
     "ContainerClickRadiationMixin",
+    "ServerSwingCrisisMixin",
     "CreativeSlotPacketDebugMixin",
     "SlotSetByPlayerDebugMixin",
     "ItemEntityMergeDebugMixin",

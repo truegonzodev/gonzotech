@@ -1,7 +1,6 @@
 package com.gonzotech.core.psyche.client;
 
 import com.gonzotech.core.psyche.PlayerPsyche;
-import com.gonzotech.core.psyche.PsycheCrisisNetwork;
 import com.gonzotech.core.psyche.PsycheNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -16,7 +15,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Random;
 
@@ -114,7 +112,6 @@ public final class PsycheCrisisClient {
 
     /** Кадр анимации и прошлое состояние ЛКМ. */
     private static int frame;
-    private static boolean attackWasDown;
 
     private static final Random RNG = new Random();
 
@@ -128,7 +125,6 @@ public final class PsycheCrisisClient {
         fakeDeathCause = null;
         lockTicks = 0;
         lockedYaw = lockedPitch = 0.0F;
-        attackWasDown = false;
         frame = 0;
         PsycheNetwork.CLIENT_DATA = null;
         // Do NOT grab/release the mouse here: vanilla owns it during disconnect/menu transitions.
@@ -194,14 +190,6 @@ public final class PsycheCrisisClient {
             player.setXRot(Mth.clamp(lockedPitch, -90.0F, 90.0F));
             lockTicks--;
         }
-
-        // ЛКМ (в том числе по воздуху) — «использование предмета» для подмены слотами.
-        // Пока висит ложный экран смерти, клики принадлежат кнопкам, а не миру.
-        boolean attackDown = mc.options.keyAttack.isDown();
-        if (attackDown && !attackWasDown && !fakeDeath) {
-            PacketDistributor.sendToServer(new PsycheCrisisNetwork.ClickPayload());
-        }
-        attackWasDown = attackDown;
 
         // Держим курсор отпущенным: после alt-tab (возврат фокуса) ваниль может захватить
         // мышь обратно — тогда курсор пропал бы, а камера снова начала бы крутиться.

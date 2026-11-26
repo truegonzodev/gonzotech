@@ -17,8 +17,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  *       взгляд в сохранённом положении: клиент держит yaw/pitch и не даёт двигать камерой;</li>
  *   <li><b>S2C {@code crisis_fake_death}</b> — ложный экран смерти (кризис &gt; 87 %): красное
  *       затемнение и две кнопки, игрок при этом жив и ходит — экран рисуется оверлеем, не Screen'ом;</li>
- *   <li><b>C2S {@code crisis_click}</b> — «использовал предмет» по ЛКМ (в том числе по воздуху):
- *       сервер по этому сигналу крутит шанс подмены предмета слотами (кризис &gt; 56 %).</li>
+ *   <li>Кризисная перестановка вызывается серверным ванильным взмахом; отдельного C2S нет.</li>
  * </ul>
  */
 public final class PsycheCrisisNetwork {
@@ -60,21 +59,6 @@ public final class PsycheCrisisNetwork {
         }
     }
 
-    /** C2S: игрок нажал ЛКМ (в том числе по воздуху) — «использование предмета». */
-    public record ClickPayload() implements CustomPacketPayload {
-        public static final CustomPacketPayload.Type<ClickPayload> TYPE =
-                new CustomPacketPayload.Type<>(
-                        ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "crisis_click"));
-
-        public static final StreamCodec<RegistryFriendlyByteBuf, ClickPayload> STREAM_CODEC =
-                StreamCodec.unit(new ClickPayload());
-
-        @Override
-        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
-    }
-
     public static void register(PayloadRegistrar registrar) {
         registrar.playToClient(
                 CameraLockPayload.TYPE,
@@ -89,15 +73,7 @@ public final class PsycheCrisisNetwork {
                 (payload, context) -> context.enqueueWork(() ->
                         com.gonzotech.core.psyche.client.PsycheCrisisClient.showFakeDeath())
         );
-        registrar.playToServer(
-                ClickPayload.TYPE,
-                ClickPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(com.gonzotech.core.validation.ServerValidation.wrap("crisis_click", () -> {
-                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
-                        PsycheCrisis.onItemUsed(player);
-                    }
-                }))
-        );
+
     }
 
     /** Зафиксировать взгляд игрока на {@code ticks} тиков. */

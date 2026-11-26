@@ -9,7 +9,7 @@ import java.util.Map;
 public final class ValidationMetrics {
     private static final String[] ROUTES = {
         "cesium", "ledger", "board_sync", "board_presence", "board_save", "board_submit",
-        "notes_favorite", "notes_sync", "crisis_click", "pipe_flow", "pipe_all",
+        "notes_favorite", "notes_sync", "pipe_flow", "pipe_all",
         "pipe_item", "pipe_filter", "pipe_tungsten", "pipe_area_throttle", "guard_plotnick_fence"
     };
     private static final int MAX_TICKS = 6000;
@@ -17,6 +17,7 @@ public final class ValidationMetrics {
     private final long[] ticks = new long[MAX_TICKS];
     private int tickSamples;
     private long tickDropped, lastTick, pipeTarget, pipeTargetUnloaded, pipeArea, pipeAreaUnloaded;
+    private long queueAccepted, queueExceeded, queueClosed;
     private long guardAccepted, guardExceeded, guardClosed, errorsLogged, diagnosticsFailed;
     private final long started = System.nanoTime();
     private static final class Route {
@@ -50,19 +51,23 @@ public final class ValidationMetrics {
     public synchronized void guard(String result) {
         switch (result) { case "ACCEPTED" -> guardAccepted++; case "EXCEEDED" -> guardExceeded++; default -> guardClosed++; }
     }
+    public synchronized void queue(int admission) {
+        if (admission > 0) queueAccepted++; else if (admission == 0) queueExceeded++; else queueClosed++;
+    }
     public synchronized void pipeRead(boolean area, boolean loaded) {
         if (area) { pipeArea++; if (!loaded) pipeAreaUnloaded++; }
         else { pipeTarget++; if (!loaded) pipeTargetUnloaded++; }
     }
     public synchronized void tickPre(long now) { if (lastTick != 0) { if (tickSamples < ticks.length) ticks[tickSamples++] = Math.max(0, now - lastTick); else tickDropped++; } lastTick = now; }
     public synchronized String[] report(long now, String reason) {
-        String[] lines = new String[5 + routes.size()]; int i = 0;
+        String[] lines = new String[6 + routes.size()]; int i = 0;
         lines[i++] = "reason=" + reason + " elapsed_s=" + String.format(Locale.ROOT, "%.3f", Math.max(0, now - started) / 1e9);
         long[] sorted = Arrays.copyOf(ticks, tickSamples); Arrays.sort(sorted);
         lines[i++] = "tick_start_interval_ms samples=" + tickSamples + " dropped=" + tickDropped + " p50=" + percentile(sorted, 50) + " p95=" + percentile(sorted, 95) + " p99=" + percentile(sorted, 99) + " max=" + (sorted.length == 0 ? "n/a" : ms(sorted[sorted.length - 1])) + " (interval, not full tick execution/TPS)";
         lines[i++] = "guard accepted=" + guardAccepted + " exceeded=" + guardExceeded + " closed=" + guardClosed + " (only Plotnick/Fence; decoded before guard)";
         lines[i++] = "pipe_read target=" + pipeTarget + " target_unloaded=" + pipeTargetUnloaded + " area=" + pipeArea + " area_unloaded=" + pipeAreaUnloaded + " diagnostic_failures=" + diagnosticsFailed + " (pre-read hasChunkAt; not proof of forced loading)";
-        lines[i++] = "security_bounds crisis_click=CLIENT_REPORTED_NOT_SERVER_PROOF decode=NOT_MEASURED hostile_inputs=NOT_TESTED";
+        lines[i++] = "queue accepted=" + queueAccepted + " exceeded=" + queueExceeded + " closed=" + queueClosed + " (non-Plotnick/Fence; before enqueue, after decode)";
+        lines[i++] = "security_bounds crisis=VANILLA_SERVER_SWING_PER_PLAYER_TICK decode=NOT_MEASURED hostile_inputs=NOT_TESTED";
         for (var e : routes.entrySet()) {
             Route r = e.getValue();
             lines[i++] = "route=" + e.getKey() + " observed=" + r.received + " started=" + r.started + " finished=" + r.completed + " error=" + r.errors + " throttle_allow=" + r.throttleAllowed + " throttle_reject=" + r.throttleRejected + " in_flight=" + r.pending + " max_in_flight=" + r.maxPending + " peak_fixed_second=" + r.peakSecond + " wait_avg_ms=" + mean(r.waitNanos, r.started) + " wait_max_ms=" + ms(r.maxWaitNanos) + " work_avg_ms=" + mean(r.runNanos, r.completed) + " work_max_ms=" + ms(r.maxRunNanos) + " status=" + (r.received == 0 && r.throttleAllowed == 0 && r.throttleRejected == 0 ? "NOT_OBSERVED" : "OBSERVED_NOT_PROVEN_SAFE");

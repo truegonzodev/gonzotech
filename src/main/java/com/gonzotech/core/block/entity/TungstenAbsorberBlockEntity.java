@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Hidden GTH buffer carried by every tungsten block; inactive until a heat carrier touches it. */
+/** Hidden GTH buffer; active while connected OR holding any heat. */
 public final class TungstenAbsorberBlockEntity extends BlockEntity implements GthSink {
 
     private final GtBuffer gth = new GtBuffer((long) NuclearDefs.TUNGSTEN_ABSORBER_GTH_CAPACITY);
@@ -31,11 +31,19 @@ public final class TungstenAbsorberBlockEntity extends BlockEntity implements Gt
         return gth.amountUnitsInt();
     }
 
+    /** Keep hot disconnected blocks visible, including a fractional GTH remainder. */
+    public boolean isActive() {
+        return !gth.isEmpty() || hasHeatCarrierConnection();
+    }
+
     /** Only heat pipes/nodes/universal nodes directly connected to this block activate it. */
     public boolean hasHeatCarrierConnection() {
         if (level == null) return false;
         for (Direction direction : Direction.values()) {
-            BlockState adjacent = level.getBlockState(worldPosition.relative(direction));
+            BlockPos adjacentPos = worldPosition.relative(direction);
+            if (level instanceof net.minecraft.server.level.ServerLevel server
+                && server.getChunkSource().getChunkNow(adjacentPos.getX() >> 4, adjacentPos.getZ() >> 4) == null) continue;
+            BlockState adjacent = level.getBlockState(adjacentPos);
             if (adjacent.getBlock() instanceof PipeCarrier carrier
                 && carrier.carries(adjacent, PipeType.HEAT)
                 && carrier.opensToward(adjacent, PipeType.HEAT, direction.getOpposite())) {
@@ -79,7 +87,10 @@ public final class TungstenAbsorberBlockEntity extends BlockEntity implements Gt
     private static long coolingPerTick(Level level, BlockPos pos) {
         long loss = (long) NuclearDefs.TUNGSTEN_ABSORBER_GTH_LOSS;
         for (Direction direction : Direction.values()) {
-            if (level.getBlockState(pos.relative(direction)).is(ModBlocks.SUPERDENSE_ICE.get())) {
+            BlockPos adjacentPos = pos.relative(direction);
+            if (level instanceof ServerLevel server
+                && server.getChunkSource().getChunkNow(adjacentPos.getX() >> 4, adjacentPos.getZ() >> 4) == null) continue;
+            if (level.getBlockState(adjacentPos).is(ModBlocks.SUPERDENSE_ICE.get())) {
                 loss += NuclearDefs.SUPERDENSE_ICE_COOLING_PER_BLOCK;
             }
         }
