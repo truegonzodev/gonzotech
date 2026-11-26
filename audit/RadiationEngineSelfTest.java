@@ -229,6 +229,31 @@ public final class RadiationEngineSelfTest {
         require(RadiationFlowProbe.claim(a,2,100),"other chunk independent");
         require(RadiationFlowProbe.claim(a,1,0),"clock rollback cannot block scan forever");
     }
+    // Controlled boundary model: one shared constant chunk background, independent
+    // physical inventories, no room exposure, cleansing, shed or other writers.
+    // Real PlayerTick dispatch, ChunkRadiationData and Minecraft are NOT executed.
+    static void fiveObservers(){
+        double chunk=40*M, original=chunk;
+        double firstRate=-1, firstDose=-1;
+        for(int i=0;i<5;i++){
+            ItemStack own=stack(CLEAN,1,0);
+            var summary=RadiationCluster.step(List.of(own),chunk,RadiationCluster.Policy.NORMAL,20,null);
+            double dose=summary.total()+chunk*0.1;
+            if(i==0){firstRate=rate(own);firstDose=dose;}
+            eq(rate(own),firstRate,"identical separate inventories see same fixed chunk");
+            eq(dose,firstDose,"identical independent observer formula");
+            eq(chunk,original,"reading chunk in model does not mutate background");
+        }
+        double current=0,target=75*M;
+        for(int i=0;i<5;i++){
+            double transfer=RadiationFlowProbe.transfer(current,target,0.01*0.95);
+            require(transfer>0,"each physical source can contribute while below target");
+            current+=transfer;
+            require(current<target,"sequential source transfers do not overshoot this target");
+        }
+        require(current>RadiationFlowProbe.transfer(0,target,0.01*0.95),
+                "several physical inventories can raise shared chunk more than one");
+    }
     static double[] loop(int slots,int count){
         List<ItemStack> roots=new ArrayList<>();for(int i=0;i<slots;i++)roots.add(stack(CLEAN,count,5*Z));
         double c=30.1*M;
@@ -255,7 +280,7 @@ public final class RadiationEngineSelfTest {
         group(RadiationEngineSelfTest::nested);group(RadiationEngineSelfTest::shieldAndChunk);
         group(RadiationEngineSelfTest::chunkTarget);group(RadiationEngineSelfTest::catchup);
         group(RadiationEngineSelfTest::copies);group(RadiationEngineSelfTest::actualFlows);
-        group(RadiationEngineSelfTest::feedback);
+        group(RadiationEngineSelfTest::feedback);group(RadiationEngineSelfTest::fiveObservers);
         System.out.println("Production radiation core: "+groups+" behavioral groups PASS ("+checks+" assertions; boundary doubles, not Minecraft)");
     }
 }

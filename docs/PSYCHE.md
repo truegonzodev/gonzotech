@@ -346,3 +346,6 @@ PlayerPsyche — codec attachment ModPsycheAttachments.PSYCHE с copyOnDeath. Ps
 
 
 0.3.341: временный `/gonzotech validate-03341` считает приход `crisis_click` в серверный обработчик; это клиентское уведомление, не доказательство реального нажатия. Кризисные пороги/шанс/последствия не менялись. [Границы](AUDIT.md#validate-03341).
+
+
+Мультиплеер 341: основные тики и состояние принадлежат игроку/UUID; одновременные кризисы и logout/clone требуют отдельной проверки. [Матрица](../MULTIPLAYER_CORE_AUDIT.md).
