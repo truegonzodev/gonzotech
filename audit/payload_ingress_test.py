@@ -72,6 +72,13 @@ Context c=new Context();for(int i=0;i<128;i++)button(c,i%2==0?4:-i,i);eq(128,c.m
 // Normal accepted Fence keeps FIFO relative to vanilla mutation, no tick buffering or end throttle.
 limit(3);c=new Context();RadiationViewNetwork.events.clear();fence(c,10,true);c.enqueueWork(()->RadiationViewNetwork.events.add("vanilla mutation"));fence(c,10,false);button(c,4,7);eq(0,c.kicks,"valid end below shared threshold survives");c.drain();ok(RadiationViewNetwork.events.equals(List.of("begin","vanilla mutation","end")),"begin / vanilla / end FIFO");eq(1,c.menu.calls,"valid button passes current menu validation");eq(7,c.menu.last,"unchanged button value");
 Context other=new Context();button(other,4,1);other.drain();eq(0,other.kicks,"other connections independent");eq(1,other.menu.calls,"other player progresses");
+// Ten independent connections each use the full existing quota: a flood and
+// disconnect on one connection must not consume or close another's bucket.
+limit(3);List<Context> group=new ArrayList<>();RadiationViewNetwork.events.clear();
+for(int i=0;i<10;i++){Context p=new Context();group.add(p);fence(p,i+1,true);fence(p,i+1,false);button(p,4,i);eq(0,p.kicks,"ten connections accept legitimate three packet burst");}
+fence(group.get(0),100,true);eq(1,group.get(0).kicks,"flooding player alone disconnected");
+for(int i=0;i<10;i++){Context p=group.get(i);p.drain();eq(i==0?0:1,p.menu.calls,"per-connection work isolation");if(i>0)eq(0,p.kicks,"other players remain connected");}
+eq(18,RadiationViewNetwork.events.size(),"nine other players keep both fence events");
 limit(1);c=new Context();button(c,4,0);c.drain();button(c,4,1);eq(1,c.kicks,"processing queue doesn't reset rate history");
 c=new Context();button(c,999,0);c.drain();eq(0,c.menu.calls,"invalid menu still rejected on main");button(c,4,1);eq(1,c.kicks,"invalid menu still consumes flood quota");
 // Logout cancels backlog and keeps a closed tombstone; another socket is unaffected.
