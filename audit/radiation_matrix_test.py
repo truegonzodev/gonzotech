@@ -108,10 +108,10 @@ for task in ('RAD-VALID1', 'D-PIPE2', 'D-CONTENT1', 'D-QA1'):
     pin('### ' + task + ' — ' not in current, task + ' не дублируется в CURRENT')
 for task in ('D-PERF12', 'D-SEC1'):
     section = current.split('### ' + task + ' — ', 1)[1].split('\n### ', 1)[0]
-    pin('**Статус: следующий пакет;' in section, task + ' в следующем пакете')
+    pin('**Статус: в работе;' in section, task + ' в работе')
     pin('### ' + task + ' — ' not in deferred, task + ' не дублируется в DEFFERED')
 section = current.split('### PIPE-LOAD1 — ', 1)[1].split('\n### ', 1)[0]
-pin('**Статус: ждёт игровой приёмки;' in section, 'PIPE-LOAD1 ждёт приёмки')
+pin('**Статус: закрыто по игровой приёмке автора' in section, 'PIPE-LOAD1 принята автором')
 pin('### PIPE-LOAD1 — ' not in deferred, 'PIPE-LOAD1 не дублируется в DEFFERED')
 
 print('RAD-VALID1 matrix: A–H sections, code-confirmed formulas, evidence bounds and docs anchors PASS')

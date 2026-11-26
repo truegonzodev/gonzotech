@@ -14,7 +14,7 @@
 
 **Проверено в этом шаге:** 11 радиационных сьютов (в т.ч. 450 609 assertions движка, 160+9 контура, 57 inside-exposure, 3850 cleanroom, 142 liquid/fire, 54 пина свинца, 340/295/55 материалов) и полный набор 101 PASS / 0 SKIP / 0 FAIL / 101; `doc_links` 1942 ссылки / 0 битых / 11 исторических цитат, `docs_structure` 150 хешей/байтов/Git-источников, 29 живых документов, 75 оригиналов, 4173 пункта, 69 dispositions, `git diff --check` чист. `audit/radiation_matrix_test.py` пинит разделы A–H, строки A1–H7, формулы против production-кода и границы доказательств (в т.ч. честное байтовое расхождение ECJ repack). Код, ресурсы, `mod_version=0.3.337` не менялись.
 
-**Границы:** нет native Gradle/NeoForge/JAR, Minecraft-клиент/сервера, Mixins-рантайма, GPU/TPS/аллокационного профиля, GameTest «29/29» (23 `@GameTest` в `RadiationGameTests.java` не запускались), полного детерминированного old/new сравнения. `SKIP ≠ PASS`; исторические `D-AUD1`, `selfTest3FAIL`, неиспользуемый `G` в `third_grinder` не скрыты. Не заявлены дефекты по F4 (lead+enclosure+insideDose без отдельного covering-теста), F3 (численное сравнение асимметрии), B9/C11 (профиль), B8 (`synchronizedMap(WeakHashMap)` + составные compute/put — кандидат), A3 (>16 источников), G8 (observer projection не реализована), H1/H3 (нативная приёмка). D-PERF12 запланирована на [следующий пакет](CURRENT-STATE.md#d-perf12): Этап 1 — измерение без баланса, Этап 2 — только по профилю; не задавать неподтверждённый «нормальный TPS». [Хроника](HISTORY.md#rad-valid1), [AUDIT](AUDIT.md#rad-valid1), [CAPABILITIES](CAPABILITIES.md#rad-valid1).
+**Границы:** нет native Gradle/NeoForge/JAR, Minecraft-клиент/сервера, Mixins-рантайма, GPU/TPS/аллокационного профиля, GameTest «29/29» (23 `@GameTest` в `RadiationGameTests.java` не запускались), полного детерминированного old/new сравнения. `SKIP ≠ PASS`; исторические `D-AUD1`, `selfTest3FAIL`, неиспользуемый `G` в `third_grinder` не скрыты. Не заявлены дефекты по F4 (lead+enclosure+insideDose без отдельного covering-теста), F3 (численное сравнение асимметрии), B9/C11 (профиль), B8 (`synchronizedMap(WeakHashMap)` + составные compute/put — кандидат), A3 (>16 источников), G8 (observer projection не реализована), H1/H3 (нативная приёмка). D-PERF12 находится в [текущем пакете](CURRENT-STATE.md#d-perf12): Этап 1 — измерение без баланса, Этап 2 — только по профилю; не задавать неподтверждённый «нормальный TPS». [Хроника](HISTORY.md#rad-valid1), [AUDIT](AUDIT.md#rad-valid1), [CAPABILITIES](CAPABILITIES.md#rad-valid1).
 
 <a id="d-pipe2"></a>
 ### D-PIPE2 — Великая реформа труб II
@@ -60,10 +60,10 @@
 Каждый будущий пакет сообщает: базовый commit, изменённые контракты, выполненные команды, отрицательные регрессии, результаты и непроверенные границы. Нативный агентский GameTest не заменяет приёмку автора; исходниковый риск не выдаётся за измеренную утечку/TPS-падение. Архивные авторские пакеты — происхождение заданий, DEFFERED/CURRENT — действующая очередь, профили — текущая реализация, HISTORY — события.
 
 <a id="d-sec1"></a>
-D-SEC1 перенесена в [следующий пакет CURRENT](CURRENT-STATE.md#d-sec1); риски не доказанная атака.
+D-SEC1 перенесена в [текущий пакет CURRENT](CURRENT-STATE.md#d-sec1); риски не доказанная атака.
 
 <a id="d-perf12"></a>
-D-PERF12 перенесена в [следующий пакет CURRENT](CURRENT-STATE.md#d-perf12); измерения и оптимизация не выполнены. RAD-VALID1 отложена выше.
+D-PERF12 перенесена в [текущий пакет CURRENT](CURRENT-STATE.md#d-perf12); измерения и оптимизация не выполнены. RAD-VALID1 отложена выше.
 
 ## Прочие отложенные задачи
 

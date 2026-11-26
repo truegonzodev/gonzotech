@@ -832,3 +832,36 @@ D-CONTENT1: автор явно выбрал гриндер II в центр. Na
 Изменены документы очереди и статусные assertions `radiation_matrix_test.py`; формульные/source-пины не менялись. SEC-1/2 — анализ исходников, не измеренный DoS/дюп. PIPE-LOAD1: прежние native 0.3.340 проверки и игровая приёмка отдельно, нового native/игрового запуска нет. D-PERF12: нет новых замеров TPS, аллокаций или реализации; 200 сундуков — сценарий. D-QA1: selfTest не запускался; 2 прежних FAIL tooltip_gates нельзя приравнивать к игровому дефекту. `SKIP ≠ PASS`. [Хроника](HISTORY.md#two-packages340).
 
 Проверки этого документального шага: `python3 audit/docs_structure_test.py` PASS (192 предыдущих редакции, Git/байты/SHA; 29 live docs, 75 оригиналов, 4173 пункта, 69 dispositions); `python3 audit/docs_snapshots_test.py` PASS 13/13; `python3 audit/radiation_matrix_test.py` PASS; `python3 audit/doc_links.py` PASS, 2026 ссылок, 0 битых, 11 исторических цитат; `git diff --check` PASS. Полный gate, native Gradle, GameTest, selfTest и игра в этом шаге не запускались.
+
+
+<a id="server-start340"></a>
+## 0.3.340 — инвентаризация C2S и начало серверного этапа
+
+Source-аудит всех `playToServer` в `src/main/java` на базе `365a7e58`: 16 регистраций. Учёт исходников и вызовов — не сетевой перфоманс-тест и не анализ внутреннего NeoForge decode/очереди. Тест `audit/c2s_inventory_test.py` требует сверить матрицу при появлении новой регистрации и сохраняет NETWORK/pre-enqueue для двух уже защищённых маршрутов; он не фиксирует отсутствие защиты на других маршрутах.
+
+| Регистрация (класс и payload) | Кодек, текущая обработка и граница проверки |
+|---|---|
+| `GonzoTechMod:CesiumBlastRequestPayload` | позиция; throttle 2/20 на main, высота/дистанция/hasChunk/блок до взрыва. |
+| `GonzoTechMod:PlotnickButtonPayload` | два varint; NETWORK + PayloadFloodGuard до enqueue, затем актуальное меню/id/stillValid. |
+| `GonzoTechMod:InventoryLedgerPayload` | long; enqueue и запись клиентского числа в диагностический ledger, без отдельного throttle; число не считать серверным фактом. |
+| `ChalkboardNetwork:SyncRequestPayload` | unit; throttle boardSync 4/20 после enqueue, серверная синхронизация. |
+| `ChalkboardNetwork:BoardPresencePayload` | unit; throttle boardPresence 3/20 после enqueue, отметка присутствия. |
+| `ChalkboardNetwork:SaveExprPayload` | int и ограниченные codec strings: выражение Serde.MAX_JSON_CHARS=32768, рисунок 256 Ki; throttle boardSave 4/20 после enqueue, затем серверная проверка прогресса и draft. Декодирование до прикладного throttle. |
+| `ChalkboardNetwork:SubmitPayload` | int и строка с codec limit 32768; throttle boardSubmit 6/20 после enqueue, серверные индекс/claim. Декодирование до прикладного throttle. |
+| `NotesNetwork:FavoriteNotePayload` | varint/bool; throttle notesFavorite 20/20 после enqueue, существование страницы и серверный unlock. |
+| `NotesNetwork:NotesRequestPayload` | unit; throttle notesSync 4/20 после enqueue. |
+| `PsycheCrisisNetwork:ClickPayload` | unit; enqueue → onItemUsed без отдельного throttle, server-side creative/spectator/порог и случайный swap. Клиентский ЛКМ по воздуху не подтверждён действием сервером. |
+| `PipeFlowNetwork:RequestPayload` | позиция/varint; throttle pipeFlow 8/20 после enqueue, дистанция 8, тип/блок. |
+| `PipeFlowNetwork:AllFlowRequestPayload` | позиция/bool; throttle pipeFlowAll 24/20 после enqueue, дистанция 8; probe дополнительно 4/20, до 7³ позиций и 96 ответов. Явной loaded-проверки перед чтением области нет. |
+| `PipeFlowNetwork:ItemFlowRequestPayload` | позиция; throttle pipeItemFlow 24/20 после enqueue, дистанция 8 и проверка блока. |
+| `PipeFlowNetwork:FilterStorageRequestPayload` | позиция; throttle pipeFilter 8/20 после enqueue, дистанция 8, тип блока и BE. |
+| `PipeFlowNetwork:TungstenAbsorberRequestPayload` | позиция; throttle pipeTungsten 8/20 после enqueue, дистанция 8, тип блока и BE. |
+| `RadiationViewNetwork:Fence` | varint/varlong/bool/count/fingerprint; NETWORK + PayloadFloodGuard до enqueue; последовательность/menu/count, begin/end и ACK. |
+
+Все пять PipeFlow-обработчиков проверяют расстояние, но перед `getBlockState` на целевой позиции явного `hasChunk`/`getChunkNow` нет; area-probe дополнительно читает соседние позиции. Из этого одного не следует доказанная реальная форс-загрузка: проверить поведение именно NeoForge/Minecraft в native-стенде и случаи границ мира/чанков. Для остальных C2S не заявляется исчерпывающая проверка прав или цена работы; измерить normal/burst, decode, длину main-очереди и отказы. Plotnick/Fence делят действующий flood threshold, но расширять его или менять disconnect без измерений и анализа begin/end нельзя.
+
+SEC-2: `PsycheCrisisClient` посылает сигнал по переходу attackDown и допускает воздух; server-side обработчик проверяет режим и процент, но не доказывает сам клик и не дедуплицирует его. ПКМ имеет отдельные серверные события. Нельзя подменять семантику ЛКМ по воздуху серверным hit-only или выдавать rate limit за доказательство события. Не утверждать дюп, DoS или конкретную критичность без воспроизведения.
+
+D-PERF12: native профиль, производительность/TPS и аллокации не измерены, оптимизация не реализована. 200 сундуков — стресс-пример; loaded-only радиации — прежний инвариант, не объявленный регрессией.
+
+Проверки этого шага: `python3 audit/c2s_inventory_test.py` PASS, 16 регистраций (source-only); `python3 audit/radiation_matrix_test.py` PASS; `python3 audit/docs_structure_test.py` PASS (202 снимка, Git/байты/SHA; 29 live docs, 75 оригиналов, 4173 пункта, 69 dispositions); `python3 audit/docs_snapshots_test.py` PASS 13/13; `python3 audit/doc_links.py` PASS, 2041 ссылка, 0 битых, 11 исторических цитат; `git diff --check` PASS. Полный gate, native Gradle, GameTest, selfTest, нагрузочный и новый игровой прогон не выполнялись.

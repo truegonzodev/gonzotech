@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-CURRENT-STATE.md",
+      "sha256": "f79fd6341adbb19a91886e8dc3e64ed6cfe5a5e30b97018dd98d11010385c7cb",
+      "bytes": 30984,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/DEFFERED.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-DEFFERED.md",
+      "sha256": "a69672c3f3165483488108b2e793a82de63d44346e5371f5ba490663e8da76a0",
+      "bytes": 63147,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/HISTORY.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-HISTORY.md",
+      "sha256": "917f99f90997969432a6b0c8b027254f5b2163a4c03ce60b1aeb2e955ec2b2ce",
+      "bytes": 1000904,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/AUDIT.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-AUDIT.md",
+      "sha256": "ecaedec7f7816c1e1d401ca6b4c5fa1c59377f7553e9ce0081d3de6488ecfc4b",
+      "bytes": 221819,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-CAPABILITIES.md",
+      "sha256": "3e1ddfd6177d4e6465a760cc80347c74258a653090d2d6ed2410b7f5fc7e984b",
+      "bytes": 77440,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/RAD_WORLD.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-RAD_WORLD.md",
+      "sha256": "00594423557c5362ae3af8d1e15eb17ec177be5b793b521986123fc024d74d23",
+      "bytes": 26989,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/RAD_ITEMS.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-RAD_ITEMS.md",
+      "sha256": "c4434e6b679a6fb2022cd0ba93af4ff3ba61d5b98acdff2b16b5bfba0b5280c8",
+      "bytes": 50547,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/PSYCHE.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-PSYCHE.md",
+      "sha256": "fee7ef64451e02298b613122637c3ef986f662ab029710e98fd98efd57246234",
+      "bytes": 40470,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/INTEGRATIONS.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-INTEGRATIONS.md",
+      "sha256": "e601ea0b0fa148e6e4f94e69404c40ca4519124d87ad0fb0bf6c586580f7bc8a",
+      "bytes": 21637,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    },
+    {
+      "source": "docs/archive/README.md",
+      "source_commit": "365a7e58ab68fb969883a9f8efa133d34d67786e",
+      "snapshot": "docs/archive/editions/0.3.340-server-start/OUTDATED_BEFORE_SERVER_START_docs-archive-README.md",
+      "sha256": "b422d3c57c74c76e0ffb7418abab12a3c5cb6f3e2d0aa0076ffe5c4bcbe0f41a",
+      "bytes": 11583,
+      "task": "accept PIPE-LOAD1 and start server validation and optimization"
+    }
+  ]
+}

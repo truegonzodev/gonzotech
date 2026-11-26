@@ -72,3 +72,5 @@
 - [Срез 0.3.340 перед D-PERF12/D-QA1](editions/0.3.340-perf-qa/README.md): семь полных предыдущих документов, Git/SHA/байты.
 
 - [Срез перед перегруппировкой двух пакетов](editions/0.3.340-two-packages/README.md): девять точных редакций `a6bbfd6e`, manifest/SHA/байты.
+
+- [До приёмки сшивки и начала серверного этапа](editions/0.3.340-server-start/README.md): десять точных редакций `365a7e58`, manifest/SHA/байты.

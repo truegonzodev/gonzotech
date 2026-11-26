@@ -1,0 +1,14 @@
+# Срез перед приёмкой сшивки и серверным этапом
+
+Предыдущие редакции из `365a7e58ab68fb969883a9f8efa133d34d67786e`, не действующий статус. [Манифест](manifest.json).
+
+- [docs/CURRENT-STATE.md](OUTDATED_BEFORE_SERVER_START_docs-CURRENT-STATE.md)
+- [docs/DEFFERED.md](OUTDATED_BEFORE_SERVER_START_docs-DEFFERED.md)
+- [docs/HISTORY.md](OUTDATED_BEFORE_SERVER_START_docs-HISTORY.md)
+- [docs/AUDIT.md](OUTDATED_BEFORE_SERVER_START_docs-AUDIT.md)
+- [docs/CAPABILITIES.md](OUTDATED_BEFORE_SERVER_START_docs-CAPABILITIES.md)
+- [docs/RAD_WORLD.md](OUTDATED_BEFORE_SERVER_START_docs-RAD_WORLD.md)
+- [docs/RAD_ITEMS.md](OUTDATED_BEFORE_SERVER_START_docs-RAD_ITEMS.md)
+- [docs/PSYCHE.md](OUTDATED_BEFORE_SERVER_START_docs-PSYCHE.md)
+- [docs/INTEGRATIONS.md](OUTDATED_BEFORE_SERVER_START_docs-INTEGRATIONS.md)
+- [docs/archive/README.md](OUTDATED_BEFORE_SERVER_START_docs-archive-README.md)

@@ -15,6 +15,13 @@
 
 Из CURRENT удалены после истечения четырёх patch-версий HUD-NODE1, REACT-VAL1/2 (закрыты 335), CRIT-1/2 (334), PERF-001 и AUDIT-PACKAGES-332 (332); это не переоткрытие и не новая приёмка. Содержимое сохранено в [срезе](archive/editions/0.3.340-two-packages/README.md); HUD-FLOW2/D-PORTMODE1 (337), PIPE-II-DESIGN (338) остаются на удержании. Изменены CURRENT, DEFFERED, профильные статусы RAD_WORLD/RAD_ITEMS/CAPABILITIES/MACHINES, матрица, тест статусов, AUDIT и индекс архива; runtime/версия не менялись. Закрытие №9 не подтверждает native WG, <30 ms труб не доказано, selfTest не прогонялся. Проверки этого прохода: docs_structure PASS (192 снимка), docs_snapshots 13/13, radiation_matrix PASS, doc_links 2026/0 битых/11 исторических, diff-check PASS; полный gate и native не запускались. Подробности — [AUDIT](AUDIT.md#two-packages340).
 
+<a id="server-start340"></a>
+## 0.3.340 — приёмка PIPE-LOAD1 и начало серверного этапа
+
+База `365a7e58ab68fb969883a9f8efa133d34d67786e`. Автор: «потери сшивки после перезахода - всё нормально, можно идти дальше». PIPE-LOAD1 закрыта по этой игровой приёмке, удержание до 0.3.344; без утверждения отдельных неописанных автором сценариев. D-PIPE2, D-CONTENT1, RAD-VALID1 и D-QA1 остаются отложенными; их приёмку не подразумевать. Критический пакет завершён, D-SEC1 и D-PERF12 переведены в работу.
+
+Начата source-инвентаризация 16 C2S-регистраций, добавлен тест полноты инвентаря и охраны существующих pre-enqueue регистраций. В HUD труб нет явного loaded-check перед `getBlockState`/area probe; это кандидат для подтверждения при native-проверке, не доказанная загрузка чанка. Ограничения проверки и матрица по группам — [AUDIT](AUDIT.md#server-start340). Точки/сценарии D-PERF12 сохранены; нет native TPS/аллокационных измерений и оптимизации. Проверки: c2s_inventory и radiation_matrix PASS; docs_structure 202 снимка, docs_snapshots 13/13, doc_links 2041/0 битых/11 исторических и diff-check PASS. Полный gate и native не запускались. Никаких runtime-правок, квот, физики, баланса и версии. Старые редакции документов — [срез](archive/editions/0.3.340-server-start/README.md).
+
 <a id="v-0-3-340"></a>
 ## 0.3.340 — выбор B; PIPE-LOAD1; D-CONTENT1 (13.11.2026)
 
