@@ -824,3 +824,11 @@ D-CONTENT1: автор явно выбрал гриндер II в центр. Na
 Отдельно `node_clump_persistence_test.py` ранее SKIP из-за отсутствия javac. Для этого запуска использован временный wrapper `javac` над ECJ 3.39.0 (`java -jar … -21`/`--release 21`) и JRE21 jdk4py, а не настоящий JDK javac; отдельный стенд дал 158 проверок. Повторный локальный полный `run_all.py` — 105 PASS / 0 SKIP / 0 FAIL / 105 с этим wrapper и ECJ; это headless/source/stubs, **не** native Gradle, GameTest или игра. Ранее документированные 32/34 native GameTest 340 и два FAIL tooltip_gates не перезапускались этим шагом. `selfTest3FAIL` остаётся открытым до отдельной проверки контракта, не исправлен. `SKIP ≠ PASS`.
 
 **D-PERF12:** разобраны точки `Containment.insideDose/contentsEmission` и invalidation load/unload, `MenuDoseTransaction`/`ItemStack.copy`, `ChunkRadiationData.baselineOf/screenFactor`. В CURRENT записан план baseline на одинаковых копиях мира, с распределениями времени/аллокаций и раздельными сценариями; реальные измерения, TPS, профилировщик и оптимизация ещё не выполнены. Значения, фактическая нагрузка и выигрыш не выдуманы. D-PERF12 и D-QA1 остаются в работе, не считаются завершёнными.
+
+
+<a id="two-packages340"></a>
+## 0.3.340 — перегруппировка двух пакетов
+
+Изменены документы очереди и статусные assertions `radiation_matrix_test.py`; формульные/source-пины не менялись. SEC-1/2 — анализ исходников, не измеренный DoS/дюп. PIPE-LOAD1: прежние native 0.3.340 проверки и игровая приёмка отдельно, нового native/игрового запуска нет. D-PERF12: нет новых замеров TPS, аллокаций или реализации; 200 сундуков — сценарий. D-QA1: selfTest не запускался; 2 прежних FAIL tooltip_gates нельзя приравнивать к игровому дефекту. `SKIP ≠ PASS`. [Хроника](HISTORY.md#two-packages340).
+
+Проверки этого документального шага: `python3 audit/docs_structure_test.py` PASS (192 предыдущих редакции, Git/байты/SHA; 29 live docs, 75 оригиналов, 4173 пункта, 69 dispositions); `python3 audit/docs_snapshots_test.py` PASS 13/13; `python3 audit/radiation_matrix_test.py` PASS; `python3 audit/doc_links.py` PASS, 2026 ссылок, 0 битых, 11 исторических цитат; `git diff --check` PASS. Полный gate, native Gradle, GameTest, selfTest и игра в этом шаге не запускались.

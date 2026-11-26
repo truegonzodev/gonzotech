@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-CURRENT-STATE.md",
+      "sha256": "a194629d6cdaa5fdd6cc8d4fea3db7d9bffb2c15300a9a1bb5efb697271afc36",
+      "bytes": 54532,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/DEFFERED.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-DEFFERED.md",
+      "sha256": "54a0ebe260d9c1ad972c034889eab08f46a3b59905a88b90f004df1fa1be7263",
+      "bytes": 57328,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/HISTORY.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-HISTORY.md",
+      "sha256": "9b95a9aa13ad078f0ec2bfa9a0db25e00c569bc0f2506624dff83976efaefe57",
+      "bytes": 998191,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/AUDIT.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-AUDIT.md",
+      "sha256": "6aa7e3d897145644c07a80884d2f43bb31fd0db93463abc704449331ce26bcef",
+      "bytes": 220335,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-CAPABILITIES.md",
+      "sha256": "447b075631e54213c7c6895dcb04b1139f4a29db67049d8098550bdde5ec4c95",
+      "bytes": 77363,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/RAD_WORLD.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-RAD_WORLD.md",
+      "sha256": "64962649a2af96eb3384b917d06740b98111d7f40bdf39317aa08e17215d65d1",
+      "bytes": 26888,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/RAD_ITEMS.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-RAD_ITEMS.md",
+      "sha256": "9ae7ad6cb4cc9248d6da792ea37d32487ae54739c0c7b56bea0c1e44627b231b",
+      "bytes": 50528,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/archive/README.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-archive-README.md",
+      "sha256": "7d6d912155380fcb988d8b4548cb03e97eb857721482ab51a799593b618c99f1",
+      "bytes": 11379,
+      "task": "reorganize current and deferred into two work packages"
+    },
+    {
+      "source": "docs/MACHINES.md",
+      "source_commit": "a6bbfd6e07ffeb8366b267df4e7d69b39f31af17",
+      "snapshot": "docs/archive/editions/0.3.340-two-packages/OUTDATED_BEFORE_TWO_PACKAGES_docs-MACHINES.md",
+      "sha256": "e211cbc37f75850bb72ea1c009060cfdc7261c47bb3bf440d332f6108acb2635",
+      "bytes": 72765,
+      "task": "reorganize current and deferred into two work packages"
+    }
+  ]
+}
