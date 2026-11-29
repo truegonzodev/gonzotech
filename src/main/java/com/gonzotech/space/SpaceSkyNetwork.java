@@ -109,7 +109,8 @@ public final class SpaceSkyNetwork {
 
     /** Синхронизировать текущее состояние подключившемуся игроку. */
     public static void syncToPlayer(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new SunStatePayload(currentSunState.getSerializedName()));
+        PacketDistributor.sendToPlayer(player, new SunStatePayload(com.gonzotech.sunevent.SunEventNetwork.getData(
+                player.serverLevel()).sunState.getSerializedName()));
         PacketDistributor.sendToPlayer(player, new StarModePayload("alpha_centauri", currentAlphaCentauriDyson));
         PacketDistributor.sendToPlayer(player, new StarModePayload("yx989", currentYx989Dyson));
         PacketDistributor.sendToPlayer(player, new StarModePayload("zangler", currentZanglerDyson));

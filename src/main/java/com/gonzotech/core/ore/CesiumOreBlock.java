@@ -19,7 +19,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
+import java.util.WeakHashMap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * Цезиевая руда: «закрытая» руда безопасна, но если хотя бы к одной грани
@@ -45,15 +51,36 @@ import java.util.concurrent.ConcurrentHashMap;
  *       взрыв под собственным КД.</li>
  * </ul>
  * КД — 8 тиков, ОТДЕЛЬНО для каждого блока: хранится последний тик взрыва
- * по позиции блока.
+ * по измерению и позиции блока.
  */
+@EventBusSubscriber(modid = "gonzotech")
 public class CesiumOreBlock extends Block {
 
     private static final float EXPLOSION_RADIUS = 2.0F;
     private static final int COOLDOWN_TICKS = 8;
 
-    /** pos (immutable) -> последний тик взрыва; per-block КД. */
-    private static final Map<BlockPos, Long> LAST_BLAST_TICK = new ConcurrentHashMap<>();
+    /** Server thread only: cooldown belongs to a physical block in one level instance. */
+    private static final Map<ServerLevel, Map<BlockPos, Long>> LAST_BLAST_TICK = new WeakHashMap<>();
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20L != 0L) return;
+        Map<BlockPos, Long> entries = LAST_BLAST_TICK.get(level);
+        if (entries == null) return;
+        long now = level.getGameTime();
+        entries.values().removeIf(last -> now < last || now - last >= COOLDOWN_TICKS);
+        if (entries.isEmpty()) LAST_BLAST_TICK.remove(level);
+    }
+
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel level) LAST_BLAST_TICK.remove(level);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        LAST_BLAST_TICK.clear();
+    }
 
     public CesiumOreBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -111,26 +138,37 @@ public class CesiumOreBlock extends Block {
         if (level.isClientSide || !(level instanceof ServerLevel server)) {
             return;
         }
-        if (!isExposed(level, pos)) {
+        if (server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null
+                || !isExposed(level, pos)) {
             return;
         }
-        long now = level.getGameTime();
-        BlockPos key = pos.immutable();
-        Long last = LAST_BLAST_TICK.get(key);
-        if (last != null && now - last < COOLDOWN_TICKS) {
-            return;
-        }
-        LAST_BLAST_TICK.put(key, now);
+        if (!admitBlast(server, pos, level.getGameTime())) return;
 
         Vec3 center = Vec3.atCenterOf(pos);
         // NONE: урон/отбрасывание/частицы/звук как у взрыва, разрушение блоков выключено.
         server.explode(null, center.x, center.y, center.z, EXPLOSION_RADIUS, false, Level.ExplosionInteraction.NONE);
     }
 
+    /** Shared by all players on this block; independent of other level instances. */
+    private static boolean admitBlast(ServerLevel level, BlockPos pos, long now) {
+        BlockPos key = pos.immutable();
+        Map<BlockPos, Long> entries = LAST_BLAST_TICK.computeIfAbsent(level, ignored -> new HashMap<>());
+        Long last = entries.get(key);
+        if (last != null && now >= last && now - last < COOLDOWN_TICKS) {
+            return false;
+        }
+        entries.put(key, now);
+
+        return true;
+    }
+
     /** true, если хотя бы к одной грани прилегает воздух или вода. */
     private static boolean isExposed(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            BlockState neighbor = level.getBlockState(pos.relative(direction));
+            BlockPos adjacent = pos.relative(direction);
+            if (level instanceof ServerLevel server
+                    && server.getChunkSource().getChunkNow(adjacent.getX() >> 4, adjacent.getZ() >> 4) == null) continue;
+            BlockState neighbor = level.getBlockState(adjacent);
             if (neighbor.isAir() || neighbor.getFluidState().is(FluidTags.WATER)) {
                 return true;
             }

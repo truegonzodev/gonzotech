@@ -57,7 +57,7 @@ public final class CleanRoomDetector {
                 if (preserved != null) return preserved;
             }
             RoomTopology.Kind withoutProxy =
-                com.gonzotech.machines.litho.SiliconFactoryStructure.shellKindWithoutProxy(pos);
+                com.gonzotech.machines.litho.SiliconFactoryStructure.shellKindWithoutProxy(level, pos);
             if (withoutProxy != null) return withoutProxy;
         }
         RoomTopology.Kind deinit =

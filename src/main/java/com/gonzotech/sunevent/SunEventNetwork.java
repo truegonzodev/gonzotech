@@ -71,7 +71,8 @@ public final class SunEventNetwork {
     }
 
     /** Чтение данных суневетов из Оверворлда. */
-    public static SunEventData getData(ServerLevel overworld) {
-        return overworld.getDataStorage().computeIfAbsent(SunEventData.FACTORY, "gonzotech_sunevent");
+    public static SunEventData getData(ServerLevel level) {
+        // One persistent Sun/event state per server, regardless of the caller dimension.
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(SunEventData.FACTORY, "gonzotech_sunevent");
     }
 }

@@ -58,7 +58,17 @@ public final class SiliconFactoryStructure {
         Collections.synchronizedMap(new WeakHashMap<>());
 
     /** Гашение tryForm во время программной перестановки блоков (form/restore). */
-    private static final Set<Long> SUPPRESSED = new HashSet<>();
+    private static final Map<Level, TransientState> TRANSIENT = new WeakHashMap<>();
+
+    private static final class TransientState {
+        final Set<Long> suppressed = new HashSet<>();
+        final Set<Long> preserved = new HashSet<>();
+        final Map<Long, RoomTopology.Kind> originalKinds = new HashMap<>();
+    }
+
+    private static TransientState state(Level level) {
+        return TRANSIENT.computeIfAbsent(level, ignored -> new TransientState());
+    }
 
     /**
      * Позиции, чей класс ячейки держится по ОРИГИНАЛУ на всё окно деинициализации
@@ -67,7 +77,7 @@ public final class SiliconFactoryStructure {
      * обязан видеть исходный класс (SEAL), иначе честно фиксирует пролом и
      * пересоздаёт комнату с качеством 0.
      */
-    private static final Set<Long> DEINIT_KIND_PRESERVED = new HashSet<>();
+    // Per-level state(level).preserved, below the same lifecycle boundary.
 
     /**
      * Последний оригинальный класс ячейки по позициям машин литографии.
@@ -75,7 +85,7 @@ public final class SiliconFactoryStructure {
      * invalidate (индекс и formed уже сняты), а BE оболочки удалён —
      * классификатору нужен источник класса, независимый от BE и контроллера.
      */
-    private static final Map<Long, RoomTopology.Kind> LAST_ORIGINAL_KIND = new HashMap<>();
+    // Per-level state(level).originalKinds; no reference back to the Level.
 
     private SiliconFactoryStructure() {
     }
@@ -83,27 +93,27 @@ public final class SiliconFactoryStructure {
     /** Сброс transient-индекса при остановке сервера. */
     public static void clearAll() {
         MEMBER_INDEX.clear();
-        SUPPRESSED.clear();
-        DEINIT_KIND_PRESERVED.clear();
-        LAST_ORIGINAL_KIND.clear();
+        TRANSIENT.clear();
     }
 
     /**
      * Класс ячейки под охраной деинициализации (0.3.49): позиция из
-     * {@link #DEINIT_KIND_PRESERVED} классифицируется по последнему
+     * {@code state(level).preserved} классифицируется по последнему
      * оригинальному классу, даже если в мире там уже воздух (мгновение
      * между сломом и восстановлением оригинала).
      */
     public static RoomTopology.Kind deinitKindOverrideAt(ServerLevel level, BlockPos pos) {
-        if (DEINIT_KIND_PRESERVED.contains(pos.asLong())) {
-            return LAST_ORIGINAL_KIND.get(pos.asLong());
+        TransientState known = TRANSIENT.get(level);
+        if (known != null && known.preserved.contains(pos.asLong())) {
+            return known.originalKinds.get(pos.asLong());
         }
         return null;
     }
 
     /** Класс оболочки по карте оригиналов (BE уже удалён, контроллер распущен). */
-    public static RoomTopology.Kind shellKindWithoutProxy(BlockPos pos) {
-        return LAST_ORIGINAL_KIND.get(pos.asLong());
+    public static RoomTopology.Kind shellKindWithoutProxy(ServerLevel level, BlockPos pos) {
+        TransientState known = TRANSIENT.get(level);
+        return known == null ? null : known.originalKinds.get(pos.asLong());
     }
 
     /** Смещение слота внутри коробки: x + 3*z + 9*слой (слой 0 — нижний). */
@@ -154,7 +164,7 @@ public final class SiliconFactoryStructure {
         // вложенный invalidate (распад при сборке) и каскад dropResources
         // («все блоки выпадают, структура стоит»). Программные перестановки
         // держат позиции в SUPPRESSED — они не сломаны.
-        if (SUPPRESSED.contains(brokenPos.asLong())) return;
+        if (state(level).suppressed.contains(brokenPos.asLong())) return;
         BlockPos root = controllerAt(level, brokenPos);
         if (root == null) return;
         if (level.getBlockEntity(root) instanceof SiliconFactoryBlockEntity controller) {
@@ -170,16 +180,16 @@ public final class SiliconFactoryStructure {
      * распада. Ранее лут выпадал, но дыра честно убивала комнату.
      */
     static void shellBroken(ServerLevel level, BlockPos pos) {
-        if (SUPPRESSED.contains(pos.asLong())) return; // программная перестановка, см. partRemoved
+        if (state(level).suppressed.contains(pos.asLong())) return; // программная перестановка, см. partRemoved
         BlockPos root = controllerAt(level, pos);
         if (root == null) return;
         if (!(level.getBlockEntity(root) instanceof SiliconFactoryBlockEntity controller)) return;
-        DEINIT_KIND_PRESERVED.add(pos.asLong());
+        state(level).preserved.add(pos.asLong());
         try {
             // skipPos = null: сломанная позиция тоже восстанавливается оригиналом.
             invalidate(level, controller, null);
         } finally {
-            DEINIT_KIND_PRESERVED.remove(pos.asLong());
+            state(level).preserved.remove(pos.asLong());
         }
     }
 
@@ -266,7 +276,7 @@ public final class SiliconFactoryStructure {
     }
 
     private static void tryFormFrom(ServerLevel level, BlockPos seed) {
-        if (SUPPRESSED.contains(seed.asLong())) return;
+        if (state(level).suppressed.contains(seed.asLong())) return;
         for (int slot = 0; slot < SLOTS; slot++) {
             BlockPos origin = seed.subtract(offsetOf(slot));
             if (anyIndexed(level, origin)) continue;
@@ -295,8 +305,8 @@ public final class SiliconFactoryStructure {
             n++;
         }
 
-        SUPPRESSED.add(root.asLong());
-        for (BlockPos p : memberPos) SUPPRESSED.add(p.asLong());
+        state(level).suppressed.add(root.asLong());
+        for (BlockPos p : memberPos) state(level).suppressed.add(p.asLong());
         // Состояние и индекс — ДО перестановки (0.3.47): классификатор чистой
         // комнаты во время каждого setBlock видит контроллер и сохраняет класс
         // ячейки (SEAL/INTERIOR оригинала) — комната не «дырявится», качество
@@ -304,7 +314,7 @@ public final class SiliconFactoryStructure {
         controller.setFormed(build.origin(), build.variant(), memberPos, originalStates);
         index(level, build.origin(), root);
         for (int i = 0; i < memberPos.length; i++) {
-            LAST_ORIGINAL_KIND.put(memberPos[i].asLong(), CleanRoomDetector.kind(originalStates[i]));
+            state(level).originalKinds.put(memberPos[i].asLong(), CleanRoomDetector.kind(originalStates[i]));
         }
         for (int i = 0; i < memberPos.length; i++) {
             BlockState shell = ModBlocks.THIRD_SILICON_FACTORY_SHELL.get().defaultBlockState()
@@ -319,7 +329,7 @@ public final class SiliconFactoryStructure {
             .setValue(SiliconFactoryBlock.FORMED, true)
             .setValue(SiliconFactoryBlock.VARIANT, build.variant());
         level.setBlock(root, factoryState, Block.UPDATE_CLIENTS);
-        SUPPRESSED.clear();
+        state(level).suppressed.clear();
     }
 
     private static int slotOf(BlockPos pos, BlockPos origin) {
@@ -350,15 +360,15 @@ public final class SiliconFactoryStructure {
             return;
         }
         BlockPos root = origin.offset(offsetOf(SLOT_ROOT));
-        SUPPRESSED.add(root.asLong());
+        state(level).suppressed.add(root.asLong());
         for (int i = 0; i < controller.memberCount(); i++) {
-            SUPPRESSED.add(controller.memberPos(i).asLong());
+            state(level).suppressed.add(controller.memberPos(i).asLong());
         }
         // Восстановление оригиналов — при живом индексе и formed-контроллере
         // (0.3.47): классификатор комнаты сохраняет класс ячейки, качество
         // воздуха комнаты не сбрасывается. unindex/clearStructure — в конце.
         for (int i = 0; i < controller.memberCount(); i++) {
-            LAST_ORIGINAL_KIND.put(controller.memberPos(i).asLong(),
+            state(level).originalKinds.put(controller.memberPos(i).asLong(),
                 CleanRoomDetector.kind(controller.originalState(i)));
         }
         for (int i = 0; i < controller.memberCount(); i++) {
@@ -374,7 +384,7 @@ public final class SiliconFactoryStructure {
             }
         }
         unindex(level, origin);
-        SUPPRESSED.clear();
+        state(level).suppressed.clear();
         // 0.3.53: полный сброс по образцу турбины/парогена — начинка, энергия и
         // прогресс не переживают распад «призрачно» в выжившем контроллере.
         controller.clearStructure();
@@ -461,7 +471,7 @@ public final class SiliconFactoryStructure {
                 level.setBlock(pos, expectedShell, Block.UPDATE_CLIENTS);
             }
             RoomTopology.Kind kind = CleanRoomDetector.kind(controller.originalState(member));
-            LAST_ORIGINAL_KIND.put(pos.asLong(), kind);
+            state(level).originalKinds.put(pos.asLong(), kind);
             if (level.getBlockEntity(pos) instanceof SiliconFactoryShellBlockEntity proxy) {
                 proxy.setPreserved(kind);
             }

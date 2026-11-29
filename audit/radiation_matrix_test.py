@@ -106,10 +106,12 @@ for task in ('RAD-VALID1', 'D-PIPE2', 'D-CONTENT1', 'D-QA1'):
     section = deferred.split('### ' + task + ' — ', 1)[1].split('\n### ', 1)[0]
     pin('**Статус: отложено неопределённо' in section, task + ' отложен')
     pin('### ' + task + ' — ' not in current, task + ' не дублируется в CURRENT')
-for task in ('D-PERF12', 'D-SEC1'):
-    section = current.split('### ' + task + ' — ', 1)[1].split('\n### ', 1)[0]
-    pin('**Статус: в работе;' in section, task + ' в работе')
-    pin('### ' + task + ' — ' not in deferred, task + ' не дублируется в DEFFERED')
+section = deferred.split('### D-PERF12 — ', 1)[1].split('\n### ', 1)[0]
+pin('**Статус: отложено по узкому приоритету автора в 0.3.342;' in section, 'D-PERF12 отложена')
+pin('### D-PERF12 — ' not in current, 'D-PERF12 не дублируется в CURRENT')
+section = current.split('### D-SEC1 — ', 1)[1].split('\n### ', 1)[0]
+pin('SEC342 принят автором' in section and 'пакет ещё не закрыт' in section, 'D-SEC1 продолжается после приёмки SEC342')
+pin('### D-SEC1 — ' not in deferred, 'D-SEC1 не дублируется в DEFFERED')
 section = current.split('### PIPE-LOAD1 — ', 1)[1].split('\n### ', 1)[0]
 pin('**Статус: закрыто по игровой приёмке автора' in section, 'PIPE-LOAD1 принята автором')
 pin('### PIPE-LOAD1 — ' not in deferred, 'PIPE-LOAD1 не дублируется в DEFFERED')

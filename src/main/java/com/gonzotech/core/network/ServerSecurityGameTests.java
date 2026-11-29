@@ -19,7 +19,7 @@ import java.util.Random;
 @GameTestHolder("gonzotech")
 @PrefixGameTestTemplate(false)
 public final class ServerSecurityGameTests {
-    private static ServerPlayer player(GameTestHelper h) {
+    public static ServerPlayer player(GameTestHelper h) {
         // No login event/channel negotiation: real survival ServerPlayer and real vanilla
         // listener, deliberately not a connected client or GameTest's creative login helper.
         var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "gt-security-test");

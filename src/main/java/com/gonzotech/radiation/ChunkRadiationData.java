@@ -429,7 +429,7 @@ public class ChunkRadiationData extends SavedData {
         for (var entry : placedPos.long2ObjectEntrySet()) {
             for (long raw : entry.getValue()) {
                 BlockPos pos = BlockPos.of(raw);
-                if (!level.hasChunkAt(pos)) {
+                if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
                     // (0.3.269 #24/#25) UNKNOWN: чанк выгружен — это НЕ «пропал».
                     // Индекс держим, эмиссия — последнее известное (0 для легаси
                     // позиций без кэша — доживут до первой загрузки).
@@ -529,6 +529,15 @@ public class ChunkRadiationData extends SavedData {
         for (int i = 0; i < n; i++) {
             long packed = cells[Math.floorMod(cursor + i, n)];
             BlockPos pos = BlockPos.of(packed);
+            if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
+                // UNKNOWN is not air: retain the source and its last known shielding.
+                // No contour traversal/world read for an unloaded source.
+                double emission = placedEmission.get(packed);
+                double frozen = screenFactorCache.get(packed);
+                weighted += emission * (frozen < 0.0 ? 1.0 : frozen);
+                weight += emission;
+                continue;
+            }
             var state = level.getBlockState(pos);
             double emission = RadSources.blockEmission(state);
             if (emission <= 0.0) {
@@ -544,6 +553,7 @@ public class ChunkRadiationData extends SavedData {
             double factor;
             if (contour != null) {
                 factor = contour.factor();
+                screenFactorCache.put(packed, factor);
             } else {
                 double frozen = screenFactorCache.get(packed);
                 factor = frozen < 0.0 ? 1.0 : frozen;

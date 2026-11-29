@@ -126,7 +126,7 @@ public final class SunEventServer {
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        ServerLevel overworld = player.serverLevel();
+        ServerLevel overworld = player.serverLevel().getServer().overworld();
         SunEventData data = SunEventNetwork.getData(overworld);
         com.gonzotech.space.SpaceSkyNetwork.currentSunState = data.sunState;
         PacketDistributor.sendToPlayer(

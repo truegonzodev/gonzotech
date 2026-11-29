@@ -73,7 +73,7 @@ public final class CriticalStateGameTests {
     @GameTest(template = "radiation_empty")
     public static void replacedSheathRejectsBeforeCursorDebit(GameTestHelper h) {
         var f = reactor(h);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = com.gonzotech.core.network.ServerSecurityGameTests.player(h);
         try {
             var menu = open(f, player);
             h.assertTrue(menu.stillValid(player), "fresh menu valid");
@@ -85,7 +85,7 @@ public final class CriticalStateGameTests {
             // Same panel, same bounds/count, replacement within the same tick.
             rejected(h, player, menu, f.sheath(), replacement);
         } finally {
-            h.getLevel().getServer().getPlayerList().remove(player);
+            player.containerMenu.removed(player);
         }
         h.succeed();
     }
@@ -93,7 +93,7 @@ public final class CriticalStateGameTests {
     @GameTest(template = "radiation_empty")
     public static void reformedStructureRejectsOldMenu(GameTestHelper h) {
         var f = reactor(h);
-        var player = h.makeMockServerPlayerInLevel();
+        var player = com.gonzotech.core.network.ServerSecurityGameTests.player(h);
         try {
             var menu = open(f, player);
             f.panel().clearStructure();
@@ -102,7 +102,7 @@ public final class CriticalStateGameTests {
             var fresh = new ReactorMenu(38, player.getInventory(), f.panel(), f.panel().fuelSlotCount());
             h.assertTrue(fresh.stillValid(player), "explicitly reopened menu uses current generation");
         } finally {
-            h.getLevel().getServer().getPlayerList().remove(player);
+            player.containerMenu.removed(player);
         }
         h.succeed();
     }

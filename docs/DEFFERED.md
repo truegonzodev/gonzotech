@@ -595,3 +595,6 @@ D-RAD2 перенесена в CURRENT в0.3.314, реализована и **з
 Предыдущая редакция: [до CRIT333](archive/editions/0.3.332/OUTDATED_BEFORE_CRIT333_DEFFERED.md); [решение и проверки](HISTORY.md#crit333).
 
 Предыдущая редакция: [до авторской приёмки334](archive/editions/0.3.334/OUTDATED_BEFORE_REACTOR_REVIEW334_DEFFERED.md); [новое решение](HISTORY.md#reactor-review334).
+
+
+Уточнение результатов D-QA1, 0.3.343: отдельный build PASS, native43/43 PASS после исправления fixture двух старых reactor GameTests; selfTest повторён и воспроизвёл прежние3FAIL. Задание по исправлению selfTest остаётся отложенным; это дополнение результатов прежних проверок, не перенос всей D-QA1 в активную работу. [Детали](AUDIT.md#sec343).

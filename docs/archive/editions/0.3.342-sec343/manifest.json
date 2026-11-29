@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_CURRENT-STATE.md",
+      "sha256": "3db8c39ecceaba1bbc36eaef6a4fa7c6cb4b418931e3d2011f2c3824c8a124b3",
+      "bytes": 17162,
+      "task": "SEC343"
+    },
+    {
+      "source": "docs/RAD_WORLD.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_RAD_WORLD.md",
+      "sha256": "b90f52f06a1633fc3d88452679bef47c30d217db5a636e9d93a5d2facf122575",
+      "bytes": 28337,
+      "task": "SEC343"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_CAPABILITIES.md",
+      "sha256": "3e9f8815b287583b0f2945195266cf0ccac9c952792e9c7daf5e4880e4599bd5",
+      "bytes": 82083,
+      "task": "SEC343"
+    },
+    {
+      "source": "docs/WORLDGEN.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_WORLDGEN.md",
+      "sha256": "164c74031f0b55b6ee5cdc23a63bf7d319d3905bc99709fee63551b7eab110bb",
+      "bytes": 5092,
+      "task": "SEC343"
+    },
+    {
+      "source": "docs/AUDIO_VISUAL.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_AUDIO_VISUAL.md",
+      "sha256": "fb3b20534316f53263fe9f0d571b048627d2923ae6764684ba889dd862607804",
+      "bytes": 30082,
+      "task": "SEC343"
+    },
+    {
+      "source": "docs/MATERIALS.md",
+      "source_commit": "4eed6e3def169218dd2472d5c00a6124fcc8ab85",
+      "snapshot": "docs/archive/editions/0.3.342-sec343/OUTDATED_BEFORE_SEC343_MATERIALS.md",
+      "sha256": "a8dfd4c5e85c6d498eaf06bfdacc9bec6dc10fd8c8e1a08bb823239145787f86",
+      "bytes": 21914,
+      "task": "SEC343"
+    }
+  ]
+}
