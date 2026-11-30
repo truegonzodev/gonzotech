@@ -24,6 +24,16 @@ public final class NotesExpansionGameTests {
 
     @GameTest(template = "radiation_empty")
     public static void everyNewIllustrationUsesRegisteredItems(GameTestHelper h) {
+        var seals = ScholarNotesContent.PAGES.stream().filter(p -> p.number() == 83)
+                .findFirst().orElseThrow().showcaseItems();
+        var actual = new java.util.HashSet<String>();
+        for (var block : BuiltInRegistries.BLOCK) {
+            if (com.gonzotech.cleanroom.CleanRoomDetector.kind(block.defaultBlockState())
+                    == com.gonzotech.cleanroom.RoomTopology.Kind.SEAL)
+                actual.add(BuiltInRegistries.BLOCK.getKey(block).toString());
+        }
+        h.assertTrue(new java.util.HashSet<>(seals).equals(actual),
+                "room showcase contains exactly all current sealing blocks, including every node tier");
         for (var page : ScholarNotesExpansion.NEW_PAGES) {
             page.showcaseItems().forEach(id -> item(h, id));
             var il = page.illustration();

@@ -120,6 +120,19 @@ public class ScholarNotesScreen extends Screen {
     private int topPos;
     private int pageIndex;
     private int scroll;
+    private static final int SHOWCASE_VISIBLE = 11;
+    private int showcaseOffset;
+    private int showcasePage = -1;
+
+    private int showcaseStart() {
+        if (showcasePage != pageIndex) {
+            showcasePage = pageIndex;
+            showcaseOffset = 0;
+        }
+        int size = ScholarNotesContent.PAGES.get(pageIndex).showcaseItems().size();
+        showcaseOffset = Math.clamp(showcaseOffset, 0, Math.max(0, size - SHOWCASE_VISIBLE));
+        return showcaseOffset;
+    }
     // Session-only category filters: never sent to the server or serialized.
     private final EnumSet<ScholarChapter> favoriteOnly = EnumSet.noneOf(ScholarChapter.class);
     private double favoriteScroll;
@@ -1197,8 +1210,12 @@ public class ScholarNotesScreen extends Screen {
         int slot = 20;
         int y = topPos + FRAME_H - 44;
         int startX = leftPos + 20;
-        for (int i = 0; i < items.size(); i++) {
-            int sx = startX + i * slot;
+        int start = showcaseStart();
+        if (start > 0) g.drawString(font, "‹", leftPos + 8, y + 4, INK, false);
+        if (start + SHOWCASE_VISIBLE < items.size())
+            g.drawString(font, "›", leftPos + FRAME_W - 12, y + 4, INK, false);
+        for (int i = start; i < Math.min(items.size(), start + SHOWCASE_VISIBLE); i++) {
+            int sx = startX + (i - start) * slot;
             g.fill(sx - 1, y - 1, sx + 17, y + 17, SLOT_TINT);
             ItemStack st = stackOf(items.get(i));
             g.renderItem(st, sx, y);
@@ -1296,6 +1313,15 @@ public class ScholarNotesScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int showcaseStart = showcaseStart();
+        int showcaseSize = ScholarNotesContent.PAGES.get(pageIndex).showcaseItems().size();
+        if (unlocked(pageIndex) && showcaseSize > SHOWCASE_VISIBLE
+                && inRect(mouseX, mouseY, leftPos + 6, topPos + FRAME_H - 46, FRAME_W - 12, 20)) {
+            double amount = scrollY != 0 ? scrollY : scrollX;
+            showcaseOffset = Math.clamp(showcaseStart - (int) Math.signum(amount),
+                    0, showcaseSize - SHOWCASE_VISIBLE);
+            return true;
+        }
         if (inRect((int) mouseX, (int) mouseY, leftPos + FRAME_W, topPos, TAB_W - 6, FRAME_H)) {
             favoriteScroll = NotesFavorites.clampScroll(favoriteScroll - scrollY * NotesFavorites.STEP,
                     availableFavorites().size(), FRAME_H);
@@ -1328,8 +1354,9 @@ public class ScholarNotesScreen extends Screen {
             }
         }
         List<String> items = page.showcaseItems();
-        for (int i = 0; i < items.size(); i++) {
-            if (inRect(mouseX, mouseY, leftPos + 20 + i * 20, topPos + FRAME_H - 44, 16, 16))
+        int start = showcaseStart();
+        for (int i = start; i < Math.min(items.size(), start + SHOWCASE_VISIBLE); i++) {
+            if (inRect(mouseX, mouseY, leftPos + 20 + (i - start) * 20, topPos + FRAME_H - 44, 16, 16))
                 return stackOf(items.get(i));
         }
         return ItemStack.EMPTY;

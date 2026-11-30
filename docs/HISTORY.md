@@ -5943,3 +5943,6 @@ I remember there were other people nearby, but I hardly remember their faces. We
 This entry is not about technology. I simply wanted to remember it.
 
 And then I had to think about what to do next.
+
+
+0.3.344 — дополнение витрин по авторскому скриншоту, 30.11.2026. База 3b582b3c. Добавлены все 30 герметиков комнаты (включая 19 узлов), горизонтальная прокрутка витрины без изменения PNG и синхронный hit-test JEI. На страницы фильтра и химзавода добавлены самородки платины/палладия. Автору сообщено: резина разрешена внутри, но контур не замыкает; баланс/детектор не изменялись. Обновлены CURRENT, SCHOLAR_NOTES, CLEANROOM, SUPER_CRUCIAL_FILE, AUDIT. Нативная регрессия сравнивает полный список витрины с фактическим CleanRoomDetector по реестру блоков.
