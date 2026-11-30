@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / 'src/main/java/com/gonzotech'
 src = (JAVA / 'chalkboard/notes/ScholarNotesExpansion.java').read_text(encoding='utf-8')
 ids = [int(x) for x in re.findall(r'new ScholarPage\((\d+),', src)]
-assert sorted(ids) == list(range(52, 105)), ids
+assert sorted(ids) == list(range(52, 106)), ids
 langs = []
 for language in ('ru_ru', 'en_us'):
     def unique(pairs):

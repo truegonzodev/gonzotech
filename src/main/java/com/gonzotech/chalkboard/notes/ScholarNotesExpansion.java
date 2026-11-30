@@ -146,17 +146,23 @@ public final class ScholarNotesExpansion {
         new ScholarPage(101, ScholarChapter.ERA_1, ScholarUnlock.DISCOVERY_3, "gui.gonzotech.notes.n101.title", "gui.gonzotech.notes.n101.body", List.of("gonzotech:plotnick", "gonzotech:memory_card", "gonzotech:work_block"), Layout.TEXT_FULL, null),
         new ScholarPage(102, ScholarChapter.ERA_1, ScholarUnlock.DISCOVERY_3, "gui.gonzotech.notes.n102.title", "gui.gonzotech.notes.n102.body", List.of("gonzotech:miner_drill", "gonzotech:bore_pipe", "gonzotech:work_block"), Layout.TEXT_FULL, null),
         new ScholarPage(103, ScholarChapter.ERA_1, ScholarUnlock.DISCOVERY_3, "gui.gonzotech.notes.n103.title", "gui.gonzotech.notes.n103.body", List.of("gonzotech:seismic_source", "gonzotech:geophone", "gonzotech:memory_card"), Layout.TEXT_FULL, null),
-        new ScholarPage(104, ScholarChapter.ERA_1, ScholarUnlock.DISCOVERY_3, "gui.gonzotech.notes.n104.title", "gui.gonzotech.notes.n104.body", List.of("gonzotech:geophone", "gonzotech:memory_card"), Layout.TEXT_FULL, null));
+        new ScholarPage(104, ScholarChapter.ERA_1, ScholarUnlock.DISCOVERY_3, "gui.gonzotech.notes.n104.title", "gui.gonzotech.notes.n104.body", List.of("gonzotech:geophone", "gonzotech:memory_card"), Layout.TEXT_FULL, null),
+        new ScholarPage(105, ScholarChapter.ERA_2, ScholarUnlock.RADIATION_AND_DISCOVERY_3,
+                "gui.gonzotech.notes.n105.title", "gui.gonzotech.notes.n105.body",
+                List.of("gonzotech:lead_block", "gonzotech:lead_stained_glass", "gonzotech:third_heavy_door_lead",
+                        "gonzotech:third_lead_chest", "minecraft:chest", "minecraft:barrel", "gonzotech:uranium_block"),
+                Layout.TEXT_LEFT, NoteIllustration.structureRight(leadRoom())));
 
     public static List<ScholarPage> extend(List<ScholarPage> original) {
         var result = new ArrayList<ScholarPage>();
         for (var page : original) {
             result.add(page);
-            if (page.number() == 33) append(result, 62, 200);
+            if (page.number() == 33) append(result, 62, 104);
             if (page.number() == 46) append(result, 52, 54);
             if (page.number() == 44) append(result, 55, 57);
         }
         append(result, 58, 61);
+        append(result, 105, 105);
         return List.copyOf(result);
     }
     private static void append(List<ScholarPage> result, int first, int last) {
@@ -175,6 +181,27 @@ public final class ScholarNotesExpansion {
         }
         return new StructureModel(5,5,5,false,List.copyOf(blocks));
     }
+    /** Example only: closed two-block door, nine window blocks and four interior objects. */
+    private static StructureModel leadRoom() {
+        var blocks = new ArrayList<StructureBlock>();
+        for (int y=0;y<5;y++) for(int z=0;z<5;z++) for(int x=0;x<5;x++) {
+            String id = null;
+            if (x==0||x==4||y==0||y==4||z==0||z==4) {
+                id = "gonzotech:lead_block";
+                if (y==2 && (((x==0||x==4)&&z>=1&&z<=3) || (z==4&&x>=1&&x<=3)))
+                    id = "gonzotech:lead_stained_glass";
+                if (x==2&&z==0&&(y==1||y==2)) id = "gonzotech:third_heavy_door_lead";
+            } else if (y==1) {
+                if (x==1&&z==1) id = "gonzotech:third_lead_chest";
+                if (x==3&&z==1) id = "minecraft:chest";
+                if (x==1&&z==3) id = "minecraft:barrel";
+                if (x==3&&z==3) id = "gonzotech:uranium_block";
+            }
+            if (id!=null) blocks.add(new StructureBlock(x,y,z,id));
+        }
+        return new StructureModel(5,5,5,false,List.copyOf(blocks));
+    }
+
     private static StructureModel room() {
         var blocks = new ArrayList<StructureBlock>();
         for (int y=0;y<5;y++) for(int z=0;z<5;z++) for(int x=0;x<5;x++)

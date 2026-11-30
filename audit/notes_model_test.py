@@ -3,7 +3,7 @@
 dependency-free Java, so it is compiled here (ECJ) and smoke-run - syntax
 slips like the PAGE_GONZO enum constant placed after the closing ';' are now
 caught by suites instead of the author's local build. Runtime checks: the
-booklet has 104 stable IDs with no duplicates, illustration factories
+booklet has 105 stable IDs with no duplicates, illustration factories
 construct, structure models keep their block counts.
 """
 from pathlib import Path
@@ -33,12 +33,12 @@ HARNESS = '''package com.gonzotech.chalkboard.notes;
 public class NotesModelSelfTest {
     public static void main(String[] args) {
         var pages = ScholarNotesContent.PAGES;
-        if (pages.size() != 104) throw new AssertionError("pages: " + pages.size());
+        if (pages.size() != 105) throw new AssertionError("pages: " + pages.size());
         var ids = new java.util.HashSet<Integer>();
         for (var page : pages) {
             if (!ids.add(page.number())) throw new AssertionError("duplicate ID " + page.number());
         }
-        for (int id = 1; id <= 104; id++) {
+        for (int id = 1; id <= 105; id++) {
             if (!ids.contains(id)) throw new AssertionError("missing ID " + id);
         }
         var favorites = new NotesFavorites(java.util.List.of(45, 1, 45, -1, 999));
@@ -99,14 +99,14 @@ public class NotesModelSelfTest {
                     if(gate.isMet(state)!=(discovery&&observed&&time>=144000)) throw new AssertionError("renewal gate");
                 }
         }
-        for(var page : pages) if(page.number()>=62 && (page.chapter()!=ScholarChapter.ERA_1 || page.unlock()!=ScholarUnlock.DISCOVERY_3))
+        for(var page : pages) if(page.number()>=62 && page.number()<=104 && (page.chapter()!=ScholarChapter.ERA_1 || page.unlock()!=ScholarUnlock.DISCOVERY_3))
             throw new AssertionError("new main chapter gate");
         for(int id : new int[]{55,56,57}) if(pages.stream().filter(p->p.number()==id).findFirst().orElseThrow().unlock()!=ScholarUnlock.FLAG_DISCOVERY_3)
             throw new AssertionError("metallurgy gate preserved");
         if(ScholarNotesContent.indexOfNumber(62)!=33) throw new AssertionError("main continuation position");
         if(ScholarNotesContent.indexOfNumber(52)!=ScholarNotesContent.indexOfNumber(46)+1) throw new AssertionError("early world pages");
         if(ScholarNotesContent.indexOfNumber(55)!=ScholarNotesContent.indexOfNumber(44)+1) throw new AssertionError("alloy pages");
-        if(pages.getLast().number()!=61) throw new AssertionError("radiation at world end");
+        if(pages.getLast().number()!=105) throw new AssertionError("radiation at world end");
         for(var page:pages) {
             var il=page.illustration(); if(il==null) continue;
             if(il.leftSequence()!=null) for(var frame:il.leftSequence()) if(frame.grid().size()!=9) throw new AssertionError("frame grid");
@@ -123,6 +123,10 @@ public class NotesModelSelfTest {
                 ||!ScholarNoteFlags.RADIUM.equals(NotesObservedItems.flagFor("gonzotech:radium_dust"))
                 ||NotesObservedItems.flagFor("other:radium_dust")!=null
                 ||NotesObservedItems.flagFor("minecraft:diamond")!=null) throw new AssertionError("exact material identity");
+        var enclosure = pages.getLast();
+        if(enclosure.unlock()!=ScholarUnlock.RADIATION_AND_DISCOVERY_3 || enclosure.chapter()!=ScholarChapter.ERA_2
+                || enclosure.illustration().structure().blocks().size()!=102)
+            throw new AssertionError("lead room page and gate");
         var allFlags=new NotesState(144000,true,true,true,java.util.Set.of(ScholarNoteFlags.URANIUM,ScholarNoteFlags.THORIUM));
         if(!ScholarUnlock.RADIATION_AND_DISCOVERY_3.isMet(allFlags)) throw new AssertionError("no current inventory required");
         var preview = new NotesState(0, false, false, false, java.util.Set.of(ScholarNoteFlags.DEBUG_ALL));
@@ -155,4 +159,4 @@ with tempfile.TemporaryDirectory(prefix="gonzotech-notes-model-") as output:
     subprocess.run(compiler + ["-d", output] + [str(p) for p in sources], check=True)
     subprocess.run([java, "-cp", output, "com.gonzotech.chalkboard.notes.NotesModelSelfTest"], check=True)
 
-print("Notes model compile-gate passed (package notes + 104-page booklet)")
+print("Notes model compile-gate passed (package notes + 105-page booklet)")

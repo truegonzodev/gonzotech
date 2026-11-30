@@ -15,6 +15,52 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("gonzotech")
 @PrefixGameTestTemplate(false)
 public final class NotesExpansionGameTests {
+    @GameTest(template = "radiation_empty")
+    public static void leadRoomIllustrationTransmission(GameTestHelper h) throws Exception {
+        var model = ScholarNotesContent.PAGES.stream().filter(p -> p.number() == 105)
+                .findFirst().orElseThrow().illustration().structure();
+        var states = new java.util.HashMap<com.gonzotech.radiation.RadiationContour.Pos,
+                net.minecraft.world.level.block.state.BlockState>();
+        for (var b : model.blocks()) {
+            var state = BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(b.itemId())).defaultBlockState();
+            if (state.getBlock() instanceof com.gonzotech.core.block.HeavyDoorBlock) {
+                state = state.setValue(com.gonzotech.core.block.HeavyDoorBlock.HALF,
+                        b.y() == 1 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                                : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+            }
+            states.put(new com.gonzotech.radiation.RadiationContour.Pos(b.x(), b.y(), b.z()), state);
+        }
+        // Actual registered states, material table and production Containment classifier.
+        // Air outside the pictured shell grants no additional shielding layers.
+        var classify = com.gonzotech.radiation.Containment.class.getDeclaredMethod("cell",
+                net.minecraft.world.level.block.state.BlockState.class);
+        classify.setAccessible(true);
+        java.util.function.Function<com.gonzotech.radiation.RadiationContour.Pos,
+                com.gonzotech.radiation.RadiationContour.Cell> world = pos -> {
+            try {
+                return (com.gonzotech.radiation.RadiationContour.Cell) classify.invoke(null,
+                        states.getOrDefault(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+            } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        };
+        for (int y=1;y<=3;y++) for(int z=1;z<=3;z++) for(int x=1;x<=3;x++) {
+            var origin = new com.gonzotech.radiation.RadiationContour.Pos(x,y,z);
+            var result = com.gonzotech.radiation.RadiationContour.probe(world, origin);
+            h.assertTrue(result.enclosed(), "pictured lead room must close");
+            h.assertTrue(Math.abs(result.factor() - 0.02) < 1e-12,
+                    "notes claim 2 percent transmission for this exact enclosure: " + origin);
+            System.out.printf(java.util.Locale.ROOT, "NOTES105 origin=%s factor=%.12f interior=%d%n",
+                    origin, result.factor(), result.interior().size());
+        }
+        for (var entry : states.entrySet()) {
+            if (entry.getValue().getBlock() instanceof com.gonzotech.core.block.HeavyDoorBlock)
+                entry.setValue(entry.getValue().setValue(com.gonzotech.core.block.HeavyDoorBlock.OPEN, true));
+        }
+        h.assertTrue(!com.gonzotech.radiation.RadiationContour.probe(world,
+                new com.gonzotech.radiation.RadiationContour.Pos(3,1,3)).enclosed(),
+                "opening the pictured door breaks containment");
+        h.succeed();
+    }
+
     private static void item(GameTestHelper h, String id) {
         if (id == null || id.isEmpty()) return;
         String plain = id.replaceFirst(":\\d+$", "");

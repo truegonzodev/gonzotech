@@ -1404,5 +1404,7 @@
   "gui.gonzotech.notes.n103.body": "The source initiates a seismic survey. Its result helps choose a working site; it does not extract ore.\n\nCheck the survey installation before sending an impulse. Useful measurements can save a great deal of aimless drilling.",
   "gui.gonzotech.notes.n104.title": "Geophone and survey card",
   "gui.gonzotech.notes.n104.body": "The geophone belongs to surveying; the card carries survey results to the next stage. Measure, record, then use the information.\n\nCheck the site and selected card before mining. A precise machine cannot repair a mistaken assignment.",
-  "gui.gonzotech.notes.illustration.survey": "Schematic plan"
+  "gui.gonzotech.notes.illustration.survey": "Schematic plan",
+  "gui.gonzotech.notes.n105.title": "A lead-lined room",
+  "gui.gonzotech.notes.n105.body": "I built a 5×5×5 lead shell: floor, walls and ceiling. Lead-glass windows let me look inside, and a lead door closes the entrance. On the second layer I placed a lead chest, a chest, a barrel and a uranium block.\n\nFor this closed enclosure, the outgoing chunk transmission factor is about 2%: a 98% reduction. This includes the windows, closed door and the arrangement inside.\n\nOpening the door breaks containment. Even with it closed, the room is not safe on the inside: the sources are still nearby. Nor do these walls remove contamination already accumulated in the chunk."
 }
