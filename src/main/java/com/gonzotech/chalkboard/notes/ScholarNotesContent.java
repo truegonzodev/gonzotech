@@ -9,7 +9,7 @@ import java.util.List;
  * Статичное оглавление «Заметок учёного»: линейный массив страниц в порядке
  * буклета. Боковые вкладки — лишь навигация по главам.
  *
- * <p>51 страница с постоянными ID 1..51; порядок в PAGES не равен ID.
+ * <p>104 страницы с постоянными ID 1..104; порядок в PAGES не равен ID.
  * Глава I ({@link ScholarChapter#ERA_1}) — дневник Гонзо: стартовые 14 + шамот и доменная печь + турбина и редстоун («Открытие 1») + атомный пласт
  * (дробилка, измельчитель, металлургия, пресс, завод сплавов, центрифуга,
  * тир-2, логистика II — трубы/узел/предметы — и пароген, ядерная топка —
@@ -44,10 +44,10 @@ public final class ScholarNotesContent {
     private ScholarNotesContent() {
     }
 
-    /** Полный список страниц в порядке буклета (44). Иллюстрации — шаблоны;
+    /** Полный список страниц в порядке буклета (104). Иллюстрации — шаблоны;
      *  сетки крафта — реальные рецепты из data/gonzotech/recipe (теги — конкретным
      *  предметом: плахи → дубовые доски; shapeless-рецепты — по порядку слотов). */
-    public static final List<ScholarPage> PAGES = List.of(
+    public static final List<ScholarPage> PAGES = ScholarNotesExpansion.extend(List.of(
             // 1 — «Привет я» (открыта сразу) — справа крафт доски резонанса
             new ScholarPage(1, ScholarChapter.ERA_1, ScholarUnlock.ALWAYS,
                     "gui.gonzotech.notes.p1.title",
@@ -592,7 +592,7 @@ public final class ScholarNotesContent {
             new ScholarPage(51, ScholarChapter.ERA_2, ScholarUnlock.NECROSIS_AND_DISCOVERY_3,
                     "gui.gonzotech.notes.necrosis.title", "gui.gonzotech.notes.necrosis.body",
                     List.of(), Layout.TEXT_FULL, null)
-    );
+    ));
 
     /**
      * Слой «колонды» 5×5: 16 клеток внешнего кольца (по часовой, начиная с

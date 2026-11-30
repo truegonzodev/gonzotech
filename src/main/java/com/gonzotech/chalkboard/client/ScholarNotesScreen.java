@@ -1120,8 +1120,10 @@ public class ScholarNotesScreen extends Screen {
         List<NoteSlot> out = new ArrayList<>();
         switch (il.kind()) {
             case CRAFTING_RIGHT -> {
-                gridSlots(out, GRID_RIGHT_X, il.leftGrid());
-                addResultSlot(out, 176, il.leftResult());
+                NoteIllustration.Craft craft =
+                        pickCraft(il.leftSequence(), il.leftGrid(), il.leftResult(), cycle);
+                gridSlots(out, GRID_RIGHT_X, craft.grid());
+                addResultSlot(out, 176, craft.result());
             }
             case CRAFTING_FULL -> {
                 NoteIllustration.Craft left =

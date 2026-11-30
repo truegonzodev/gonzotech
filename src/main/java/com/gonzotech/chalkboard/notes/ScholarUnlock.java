@@ -46,15 +46,32 @@ public enum ScholarUnlock {
     PLAYTIME_1H,
     PLAYTIME_2H,
     FLAG_COBBLESTONE,
-    NECROSIS_AND_DISCOVERY_3;
+    NECROSIS_AND_DISCOVERY_3,
+    DISCOVERY_3,
+    TUFF_AND_DISCOVERY_1_2H,
+    DEEPSLATE_AND_DISCOVERY_1_2H,
+    CALCITE_AND_DISCOVERY_1_2H,
+    RADIATION_AND_DISCOVERY_3;
 
     /** Порог наигранного времени в тиках для {@link #PLAYTIME_5MIN}. */
     public static final long PLAYTIME_THRESHOLD_TICKS = 5L * 60L * 20L; // 5 мин
+
+    private static boolean renewable(NotesState state, String material) {
+        return state.tier1Unlocked() && state.playtimeTicks() >= 144_000L && state.hasFlag(material);
+    }
 
     /** Доступна ли страница при данном состоянии игрока. */
     public boolean isMet(NotesState state) {
         return switch (this) {
             case ALWAYS -> true;
+            case DISCOVERY_3 -> state.tier3Unlocked();
+            case TUFF_AND_DISCOVERY_1_2H -> renewable(state, ScholarNoteFlags.TUFF);
+            case DEEPSLATE_AND_DISCOVERY_1_2H -> renewable(state, ScholarNoteFlags.DEEPSLATE);
+            case CALCITE_AND_DISCOVERY_1_2H -> renewable(state, ScholarNoteFlags.CALCITE);
+            case RADIATION_AND_DISCOVERY_3 -> state.tier3Unlocked()
+                    && ((state.hasFlag(ScholarNoteFlags.URANIUM) ? 1 : 0)
+                    + (state.hasFlag(ScholarNoteFlags.THORIUM) ? 1 : 0)
+                    + (state.hasFlag(ScholarNoteFlags.RADIUM) ? 1 : 0)) >= 2;
             case PLAYTIME_1H -> state.playtimeTicks() >= 60L * 60L * 20L;
             case PLAYTIME_2H -> state.playtimeTicks() >= 2L * 60L * 60L * 20L;
             case FLAG_COBBLESTONE -> state.hasFlag(ScholarNoteFlags.COBBLESTONE);

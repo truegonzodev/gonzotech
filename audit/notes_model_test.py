@@ -3,7 +3,7 @@
 dependency-free Java, so it is compiled here (ECJ) and smoke-run - syntax
 slips like the PAGE_GONZO enum constant placed after the closing ';' are now
 caught by suites instead of the author's local build. Runtime checks: the
-booklet has 51 stable IDs with no duplicates, illustration factories
+booklet has 104 stable IDs with no duplicates, illustration factories
 construct, structure models keep their block counts.
 """
 from pathlib import Path
@@ -33,12 +33,12 @@ HARNESS = '''package com.gonzotech.chalkboard.notes;
 public class NotesModelSelfTest {
     public static void main(String[] args) {
         var pages = ScholarNotesContent.PAGES;
-        if (pages.size() != 51) throw new AssertionError("pages: " + pages.size());
+        if (pages.size() != 104) throw new AssertionError("pages: " + pages.size());
         var ids = new java.util.HashSet<Integer>();
         for (var page : pages) {
             if (!ids.add(page.number())) throw new AssertionError("duplicate ID " + page.number());
         }
-        for (int id = 1; id <= 51; id++) {
+        for (int id = 1; id <= 104; id++) {
             if (!ids.contains(id)) throw new AssertionError("missing ID " + id);
         }
         var favorites = new NotesFavorites(java.util.List.of(45, 1, 45, -1, 999));
@@ -77,6 +77,54 @@ public class NotesModelSelfTest {
         var merelyHeldDiscovery = new NotesState(0, false, false, false,
                 java.util.Set.of(ScholarNoteFlags.NECROSIS, ScholarNoteFlags.DISCOVERY_3));
         if (ScholarUnlock.NECROSIS_AND_DISCOVERY_3.isMet(merelyHeldDiscovery)) throw new AssertionError("unactivated scroll");
+        for (int mask=0; mask<8; mask++) for (boolean unlocked : new boolean[]{false,true}) {
+            var flags=new java.util.HashSet<String>();
+            if((mask&1)!=0) flags.add(ScholarNoteFlags.URANIUM);
+            if((mask&2)!=0) flags.add(ScholarNoteFlags.THORIUM);
+            if((mask&4)!=0) flags.add(ScholarNoteFlags.RADIUM);
+            var state=new NotesState(0,false,false,unlocked,flags);
+            if(ScholarUnlock.RADIATION_AND_DISCOVERY_3.isMet(state)!=(unlocked&&Integer.bitCount(mask)>=2))
+                throw new AssertionError("two distinct materials AND activated III: "+mask);
+        }
+        for(var gate : new ScholarUnlock[]{ScholarUnlock.TUFF_AND_DISCOVERY_1_2H,
+                ScholarUnlock.DEEPSLATE_AND_DISCOVERY_1_2H,ScholarUnlock.CALCITE_AND_DISCOVERY_1_2H}) {
+            String flag=switch(gate) {
+                case TUFF_AND_DISCOVERY_1_2H -> ScholarNoteFlags.TUFF;
+                case DEEPSLATE_AND_DISCOVERY_1_2H -> ScholarNoteFlags.DEEPSLATE;
+                default -> ScholarNoteFlags.CALCITE;
+            };
+            for(boolean discovery : new boolean[]{false,true}) for(boolean observed : new boolean[]{false,true})
+                for(long time : new long[]{0,143999,144000,144001}) {
+                    var state=new NotesState(time,discovery,false,false,observed?java.util.Set.of(flag):java.util.Set.of());
+                    if(gate.isMet(state)!=(discovery&&observed&&time>=144000)) throw new AssertionError("renewal gate");
+                }
+        }
+        for(var page : pages) if(page.number()>=62 && (page.chapter()!=ScholarChapter.ERA_1 || page.unlock()!=ScholarUnlock.DISCOVERY_3))
+            throw new AssertionError("new main chapter gate");
+        for(int id : new int[]{55,56,57}) if(pages.stream().filter(p->p.number()==id).findFirst().orElseThrow().unlock()!=ScholarUnlock.FLAG_DISCOVERY_3)
+            throw new AssertionError("metallurgy gate preserved");
+        if(ScholarNotesContent.indexOfNumber(62)!=33) throw new AssertionError("main continuation position");
+        if(ScholarNotesContent.indexOfNumber(52)!=ScholarNotesContent.indexOfNumber(46)+1) throw new AssertionError("early world pages");
+        if(ScholarNotesContent.indexOfNumber(55)!=ScholarNotesContent.indexOfNumber(44)+1) throw new AssertionError("alloy pages");
+        if(pages.getLast().number()!=61) throw new AssertionError("radiation at world end");
+        for(var page:pages) {
+            var il=page.illustration(); if(il==null) continue;
+            if(il.leftSequence()!=null) for(var frame:il.leftSequence()) if(frame.grid().size()!=9) throw new AssertionError("frame grid");
+            var model=il.structure(); if(model==null) continue;
+            var coords=new java.util.HashSet<Long>();
+            for(var b:model.blocks()) if(b.x()<0||b.x()>=model.sizeX()||b.y()<0||b.y()>=model.sizeY()||b.z()<0||b.z()>=model.sizeZ()
+                    || !coords.add(StructureModel.key(b.x(),b.y(),b.z()))) throw new AssertionError("invalid model cell");
+            if(page.number()==83 && (model.blocks().size()!=98||model.at(2,2,2)!=null)) throw new AssertionError("hollow room");
+            if(page.number()>=88&&page.number()<=90 && (model.blocks().size()!=18||!model.at(1,1,1).itemId().equals("gonzotech:third_silicon_factory")))
+                throw new AssertionError("lithography controller");
+        }
+        if(!ScholarNoteFlags.URANIUM.equals(NotesObservedItems.flagFor("gonzotech:raw_uranium"))
+                ||!ScholarNoteFlags.THORIUM.equals(NotesObservedItems.flagFor("gonzotech:nether_thorium_ore"))
+                ||!ScholarNoteFlags.RADIUM.equals(NotesObservedItems.flagFor("gonzotech:radium_dust"))
+                ||NotesObservedItems.flagFor("other:radium_dust")!=null
+                ||NotesObservedItems.flagFor("minecraft:diamond")!=null) throw new AssertionError("exact material identity");
+        var allFlags=new NotesState(144000,true,true,true,java.util.Set.of(ScholarNoteFlags.URANIUM,ScholarNoteFlags.THORIUM));
+        if(!ScholarUnlock.RADIATION_AND_DISCOVERY_3.isMet(allFlags)) throw new AssertionError("no current inventory required");
         long illustrated = pages.stream().filter(p -> p.illustration() != null).count();
         if (illustrated < 35) throw new AssertionError("illustrated: " + illustrated);
         if (StructureModel.blastFurnace().blocks().size() != 27) throw new AssertionError("blast model");
@@ -101,4 +149,4 @@ with tempfile.TemporaryDirectory(prefix="gonzotech-notes-model-") as output:
     subprocess.run(compiler + ["-d", output] + [str(p) for p in sources], check=True)
     subprocess.run([java, "-cp", output, "com.gonzotech.chalkboard.notes.NotesModelSelfTest"], check=True)
 
-print("Notes model compile-gate passed (package notes + 51-page booklet)")
+print("Notes model compile-gate passed (package notes + 104-page booklet)")

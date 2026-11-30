@@ -122,6 +122,13 @@ public record NoteIllustration(
                 captionKey);
     }
 
+    /** Cycling recipe in the existing single right-hand window. */
+    public static NoteIllustration craftingRightCycling(int ticks, List<Craft> sequence) {
+        return new NoteIllustration(NoteIllustrationKind.CRAFTING_RIGHT,
+                null, null, null, null, null, null, ticks, List.copyOf(sequence), null,
+                null, null, null, null);
+    }
+
     /** Два статичных крафта: левый + правый (страница на всю ширину). */
     public static NoteIllustration craftingFull(List<String> gridLeft, String resultLeft,
                                                 List<String> gridRight, String resultRight) {

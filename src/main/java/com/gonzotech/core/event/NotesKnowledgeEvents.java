@@ -6,7 +6,8 @@ import com.gonzotech.chalkboard.network.NotesNetwork;
 import com.gonzotech.chalkboard.progress.ModAttachments;
 import com.gonzotech.core.registry.ModEffects;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Items;
+import com.gonzotech.chalkboard.notes.NotesObservedItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -29,9 +30,10 @@ public final class NotesKnowledgeEvents {
     @SubscribeEvent
     public static void onPickup(ItemEntityPickupEvent.Post event) {
         if (event.getPlayer() instanceof ServerPlayer player
-            && event.getOriginalStack().is(Items.COBBLESTONE)
             && event.getOriginalStack().getCount() > event.getCurrentStack().getCount()) {
-            remember(player, ScholarNoteFlags.COBBLESTONE);
+            String flag = NotesObservedItems.flagFor(
+                    BuiltInRegistries.ITEM.getKey(event.getOriginalStack().getItem()).toString());
+            if (flag != null) remember(player, flag);
         }
     }
 
@@ -52,13 +54,14 @@ public final class NotesKnowledgeEvents {
         if (!progress.hasNoteFlag(ScholarNoteFlags.NECROSIS) && player.hasEffect(ModEffects.NECROSIS)) {
             changed |= progress.unlockNoteFlag(ScholarNoteFlags.NECROSIS);
         }
-        // Bootstrap pre-existing inventory once; component-bearing cobblestone counts too.
-        if (!progress.hasNoteFlag(ScholarNoteFlags.COBBLESTONE)) {
+        // Observe acquisition through crafting/containers and existing inventories too.
+        // One read-only scan per second until every material has been remembered.
+        if (!progress.getNoteFlags().containsAll(NotesObservedItems.FLAGS)) {
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                if (player.getInventory().getItem(i).is(Items.COBBLESTONE)) {
-                    changed |= progress.unlockNoteFlag(ScholarNoteFlags.COBBLESTONE);
-                    break;
-                }
+                var stack = player.getInventory().getItem(i);
+                if (stack.isEmpty()) continue;
+                String flag = NotesObservedItems.flagFor(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                if (flag != null) changed |= progress.unlockNoteFlag(flag);
             }
         }
         if (changed) player.setData(ModAttachments.CHALKBOARD_PROGRESS, progress);

@@ -48,6 +48,13 @@ public final class ScholarNoteFlags {
     /** Игрок хотя бы однажды получил эффект некроза (сам эффект не меняем). */
     public static final String NECROSIS = "necrosis_seen";
 
+    public static final String TUFF = "tuff_seen";
+    public static final String DEEPSLATE = "deepslate_seen";
+    public static final String CALCITE = "calcite_seen";
+    public static final String URANIUM = "uranium_seen";
+    public static final String THORIUM = "thorium_seen";
+    public static final String RADIUM = "radium_seen";
+
     private ScholarNoteFlags() {
     }
 }

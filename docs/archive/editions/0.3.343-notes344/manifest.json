@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "source": "docs/CURRENT-STATE.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_CURRENT-STATE.md",
+      "sha256": "46323f61c7f13d66e05043cde37fc00c00ac740c9131766b2acbb4b2f2e78896",
+      "bytes": 18778,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/SCHOLAR_NOTES.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_SCHOLAR_NOTES.md",
+      "sha256": "b907ebede0aeeded91088d1a9c16d3049b8fb5b620a2a9b207b46451b4ad03d7",
+      "bytes": 8556,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/PROGRESSION.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_PROGRESSION.md",
+      "sha256": "3aa2aff638bd80f234b0c15c1b93187fc1a183ee7245bd6b6cd0719dc8ebcf2d",
+      "bytes": 11201,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/LORE.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_LORE.md",
+      "sha256": "476fbc3d41da95802bf122c7f475b0b17f0767ce4c3df125c678460d3a04839c",
+      "bytes": 19062,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/DEFFERED.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_DEFFERED.md",
+      "sha256": "2b594fa0378a7e7905f97238cfd55644730934e315c5ae42a90eae191fd97eff",
+      "bytes": 75364,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/AUDIT.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_AUDIT.md",
+      "sha256": "10614d4ef1a3e74dfbf53d6e60c4efd71d93f8b395f7a268a5904a43e758e676",
+      "bytes": 259108,
+      "task": "NOTES344"
+    },
+    {
+      "source": "docs/CAPABILITIES.md",
+      "source_commit": "e9e497a6403f20cf85c6814b6cf070211cc4cbf5",
+      "snapshot": "docs/archive/editions/0.3.343-notes344/OUTDATED_BEFORE_NOTES344_CAPABILITIES.md",
+      "sha256": "c4950e3b6e44a99b3b165477e66875e2e254c7c55975d6d09656ae21687e2940",
+      "bytes": 84794,
+      "task": "NOTES344"
+    }
+  ]
+}

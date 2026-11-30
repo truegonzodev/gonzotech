@@ -82,7 +82,7 @@ assert "state.playtimeTicks() >= 60L * 60L * 20L" in unlock
 assert "state.playtimeTicks() >= 2L * 60L * 60L * 20L" in unlock
 assert re.search(r"case NECROSIS_AND_DISCOVERY_3 -> state.hasFlag\(ScholarNoteFlags.NECROSIS\)\s*&& state.tier3Unlocked\(\)", unlock)
 events = text("core/event/NotesKnowledgeEvents.java")
-assert "ItemEntityPickupEvent.Post" in events and "event.getOriginalStack().is(Items.COBBLESTONE)" in events
+assert "ItemEntityPickupEvent.Post" in events and "NotesObservedItems.flagFor(" in events
 assert "MobEffectEvent.Added" in events and "player.hasEffect(ModEffects.NECROSIS)" in events
 assert "player.setData(ModAttachments.CHALKBOARD_PROGRESS, progress);" in events
 assert "NotesNetwork.sendToPlayer(player);" in events
