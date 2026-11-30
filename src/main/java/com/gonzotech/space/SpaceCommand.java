@@ -230,7 +230,15 @@ public final class SpaceCommand {
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.WOLFRAM,
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.SUN_FADE,
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.DISCOVERY_3,
-        com.gonzotech.chalkboard.notes.ScholarNoteFlags.SUN_EVENT);
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.SUN_EVENT,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.COBBLESTONE,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.NECROSIS,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.TUFF,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.DEEPSLATE,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.CALCITE,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.URANIUM,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.THORIUM,
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.RADIUM);
 
     private static final SuggestionProvider<CommandSourceStack> NOTE_FLAG_SUGGESTIONS =
         (ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -248,7 +256,7 @@ public final class SpaceCommand {
      *       36-40 «Глубокая металлургия»);</li>
      *   <li>{@code discovery_1} / {@code discovery_2} — тир-рецепты 1/2
      *       (все страницы DISCOVERY_1/2, т.ч. редстоун-страница стр. 17);</li>
-     *   <li>{@code all} — всё разом: все флаги + оба тира.</li>
+     *   <li>{@code all} — все страницы, включая временные/составные гейты; флаги + оба тира.</li>
      * </ul>
      * {@code forget} — обратная операция. После правки состояние заметок и
      * доски пересылаются игроку, чтобы открытая GUI/книга рецептов обновились.
@@ -269,7 +277,9 @@ public final class SpaceCommand {
         String what;
 
         switch (raw) {
-            case "cesium", "wolfram", "sun_fade", "sun_event", "discovery_3" -> {
+            case "cesium", "wolfram", "sun_fade", "sun_event", "discovery_3",
+                 "cobblestone", "necrosis_seen", "tuff_seen", "deepslate_seen",
+                 "calcite_seen", "uranium_seen", "thorium_seen", "radium_seen" -> {
                 what = raw;
                 if (unlock) progress.unlockNoteFlag(raw);
                 else progress.forgetNoteFlag(raw);
@@ -286,6 +296,10 @@ public final class SpaceCommand {
             }
             case "all" -> {
                 what = "all";
+                // A persistent, per-player preview bypass also covers time and future gates.
+                // Forget removes the bypass and listed flags; the actual play-time statistic is untouched.
+                if (unlock) progress.unlockNoteFlag(com.gonzotech.chalkboard.notes.ScholarNoteFlags.DEBUG_ALL);
+                else progress.forgetNoteFlag(com.gonzotech.chalkboard.notes.ScholarNoteFlags.DEBUG_ALL);
                 for (String f : ALL_NOTE_FLAGS) {
                     if (unlock) progress.unlockNoteFlag(f);
                     else progress.forgetNoteFlag(f);
@@ -301,7 +315,7 @@ public final class SpaceCommand {
             default -> {
                 source.sendFailure(Component.literal(
                     "§c[GonzoTech] Неизвестный флаг заметок: " + raw
-                    + " (доступно: cesium, wolfram, sun_fade, sun_event, discovery_3, discovery_1, discovery_2, all)"));
+                    + " (доступно: " + String.join(", ", ALL_NOTE_FLAGS) + ", discovery_1, discovery_2, all)"));
                 return 0;
             }
         }

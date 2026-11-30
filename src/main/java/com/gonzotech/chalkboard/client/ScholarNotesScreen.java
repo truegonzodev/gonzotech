@@ -928,7 +928,7 @@ public class ScholarNotesScreen extends Screen {
         BiFunction<Integer, Integer, String> cell = asm
                 ? (gx, gy) -> itemId(model.front(gx, rows - 1 - gy))
                 : (gx, gy) -> itemId(model.at(gx, layerY, gy));
-        drawItemGrid(g, cols, rows, cell, mouseX, mouseY, 1);
+        drawItemGrid(g, cols, rows, cell, mouseX, mouseY, Math.max(cols, rows) >= 5 ? 0 : 1);
     }
 
     /** Плоский вид («Вид сверху»/«Вид сбоку»): кадр {@code frameIdx} (цикл),
@@ -939,7 +939,7 @@ public class ScholarNotesScreen extends Screen {
         List<String> frame = frames.get(frameIdx % frames.size());
         int cols = view.cols();
         int rows = frame.size() / cols;
-        drawItemGrid(g, cols, rows, (gx, gy) -> frame.get(gy * cols + gx), mouseX, mouseY, 1);
+        drawItemGrid(g, cols, rows, (gx, gy) -> frame.get(gy * cols + gx), mouseX, mouseY, Math.max(cols, rows) >= 5 ? 0 : 1);
     }
 
     /**
@@ -1316,6 +1316,25 @@ public class ScholarNotesScreen extends Screen {
         if (scroll > overflow) scroll = overflow;
     }
 
+    /** Fresh hit-test for optional recipe viewers; no cached tooltip from a previous page. */
+    public ItemStack recipeItemAt(double mouseX, double mouseY) {
+        if (!unlocked(pageIndex)) return ItemStack.EMPTY;
+        ScholarPage page = ScholarNotesContent.PAGES.get(pageIndex);
+        NoteIllustration illustration = page.illustration();
+        if (illustration != null) {
+            for (NoteSlot slot : slotsOf(illustration, cycleIndex(illustration))) {
+                if (slot.hasItem() && inRect(mouseX, mouseY,
+                        leftPos + slot.x(), topPos + slot.y(), 16, 16)) return stackOf(slot.itemId());
+            }
+        }
+        List<String> items = page.showcaseItems();
+        for (int i = 0; i < items.size(); i++) {
+            if (inRect(mouseX, mouseY, leftPos + 20 + i * 20, topPos + FRAME_H - 44, 16, 16))
+                return stackOf(items.get(i));
+        }
+        return ItemStack.EMPTY;
+    }
+
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 263) {
@@ -1460,7 +1479,7 @@ public class ScholarNotesScreen extends Screen {
         return new ItemStack(item, Math.max(1, Math.min(count, 99)));
     }
 
-    private boolean inRect(int mx, int my, int x, int y, int w, int h) {
+    private boolean inRect(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 

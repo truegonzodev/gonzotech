@@ -55,6 +55,9 @@ public final class ScholarNoteFlags {
     public static final String THORIUM = "thorium_seen";
     public static final String RADIUM = "radium_seen";
 
+    /** Admin-only book preview; never changes the actual play-time statistic. */
+    public static final String DEBUG_ALL = "debug_notes_all";
+
     private ScholarNoteFlags() {
     }
 }

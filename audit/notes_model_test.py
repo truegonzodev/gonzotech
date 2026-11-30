@@ -125,6 +125,12 @@ public class NotesModelSelfTest {
                 ||NotesObservedItems.flagFor("minecraft:diamond")!=null) throw new AssertionError("exact material identity");
         var allFlags=new NotesState(144000,true,true,true,java.util.Set.of(ScholarNoteFlags.URANIUM,ScholarNoteFlags.THORIUM));
         if(!ScholarUnlock.RADIATION_AND_DISCOVERY_3.isMet(allFlags)) throw new AssertionError("no current inventory required");
+        var preview = new NotesState(0, false, false, false, java.util.Set.of(ScholarNoteFlags.DEBUG_ALL));
+        for (var page : pages) if (!ScholarNotesContent.isUnlocked(page, preview))
+            throw new AssertionError("debug preview missed page " + page.number());
+        var forgotten = new NotesState(0, false, false, false, java.util.Set.of());
+        for (var page : pages) if (page.number() >= 52 && ScholarNotesContent.isUnlocked(page, forgotten))
+            throw new AssertionError("debug bypass leaked after forget: " + page.number());
         long illustrated = pages.stream().filter(p -> p.illustration() != null).count();
         if (illustrated < 35) throw new AssertionError("illustrated: " + illustrated);
         if (StructureModel.blastFurnace().blocks().size() != 27) throw new AssertionError("blast model");

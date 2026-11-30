@@ -62,6 +62,7 @@ public enum ScholarUnlock {
 
     /** Доступна ли страница при данном состоянии игрока. */
     public boolean isMet(NotesState state) {
+        if (state.hasFlag(ScholarNoteFlags.DEBUG_ALL)) return true;
         return switch (this) {
             case ALWAYS -> true;
             case DISCOVERY_3 -> state.tier3Unlocked();

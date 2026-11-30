@@ -5908,3 +5908,38 @@ CURRENT дополнен отдельной задачей плана; DEFFERED 
 Финальный прогон 30.11.2026: `gradle build runRadiationTest` PASS, **46/46** нативных GameTests, включая три новых. `notes_model_test.py`, `notes_favorites_test.py`, `notes_expansion_test.py` PASS; последний сравнивает 46 кадров крафта с реальными JSON/паттернами специальных рецептов и проверяет RU/EN без повторных ключей. В первом нативном прогоне исправлена потеря namespace у `sulfur_ingot:2`; итоговый прогон выполнен после исправления. JAR: `build/libs/gonzotech-0.3.344.jar`.
 
 Полные `doc_links.py`/`docs_structure_test.py` остановились на прежнем `archive/editions/0.3.311/OUTDATED_DOC-003_PSYCHE.md`: байтовый размер checkout не совпадает с manifest. Старый файл не менялся NOTES344; архив не переписывали ради зелёного теста. Новые семь снимков отдельно проверены по bytes/SHA-256/Git, ссылки изменённых живых профилей проверены отдельно. Визуальная/литературная приёмка книги остаётся за автором.
+
+<a id="v-0-3-344-review"></a>
+## 0.3.344 — приёмочные замечания NOTES344, 30.11.2026
+
+Поверх 41134067 по скриншотам/уточнениям автора: расширены debug notes all и отдельные флаги; preview обходит время без подмены статистики. Большие схемы уменьшены до масштаба парогенератора; у контура обнаружены только крафты дверей, их не заменяли выдуманной схемой. Доска получила независимый масштаб с обратным преобразованием всех mouse events. Штатный optional handler JEI обслуживает R/U на текущих рецептах и витрине. Запись про Солнце переписана в RU/EN как наблюдение неизвестной закономерности.
+
+Версия сохранена по DOCS_RULES (приёмка ещё не утверждённого патча); правила/PNG/радиация/баланс не менялись. Обновлены CURRENT, SCHOLAR_NOTES, CHALKBOARD, JEI, SUPER_CRUCIAL_FILE, PROGRESSION, CAPABILITIES, LORE, AUDIT. Сборка и 46/46 GameTests PASS; три notes-harness PASS. Первичная компиляция выявила double/int у hit-test — сигнатура расширена до double, финальная сборка после исправления. Интерактивная игровая приёмка не заявлена.
+
+Снятый статус CURRENT дословно:
+
+> **Статус: реализовано, сборка и 46/46 нативных тестов PASS; ожидает авторской ревизии книги.**
+
+Прежний p35.body RU (заменён по прямой заявке автора), дословно:
+
+Солнце однажды перестало светить.
+
+Это произошло не как обычный закат. Свет просто исчез, и больше не появилось. На Земле, на Луне, на Марсе — везде стало темно.
+
+Я помню, что рядом были другие люди, но почти не помню их лиц. Мы просто смотрели вверх и пытались понять, что происходит.
+
+В этой записи не о технике. Я просто хотел это запомнить.
+
+А потом пришлось думать, что делать дальше.
+
+Прежний p35.body EN, дословно:
+
+The Sun stopped shining one day.
+
+It did not happen like an ordinary sunset. The light simply disappeared and never came back. On Earth, on the Moon, on Mars — everywhere went dark.
+
+I remember there were other people nearby, but I hardly remember their faces. We just looked up and tried to understand what was happening.
+
+This entry is not about technology. I simply wanted to remember it.
+
+And then I had to think about what to do next.

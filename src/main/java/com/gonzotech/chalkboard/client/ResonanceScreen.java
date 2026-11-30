@@ -205,10 +205,27 @@ public class ResonanceScreen extends Screen {
         return Component.translatable(key, args).getString();
     }
 
+    private double boardScale = 2.0;
+
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        super.mouseMoved(mouseX * inputScale(), mouseY * inputScale());
+    }
+
+    private double inputScale() {
+        return minecraft.getWindow().getGuiScale() / boardScale;
+    }
+
     // ─────────────────────────── lifecycle ───────────────────────────
 
     @Override
     protected void init() {
+        // Local canvas in physical-pixel scale 2, independent of Minecraft GUI scale.
+        // Small windows can shrink it to keep the same usable layout.
+        var window = minecraft.getWindow();
+        boardScale = Math.min(2.0, Math.min(window.getWidth() / 800.0, window.getHeight() / 500.0));
+        this.width = (int) Math.ceil(window.getWidth() / boardScale);
+        this.height = (int) Math.ceil(window.getHeight() / boardScale);
         // Framed composition inside screen margins
         guiX = Math.max(10, (width - 980) / 2);
         guiY = Math.max(10, (height - 560) / 2);
@@ -635,6 +652,19 @@ public class ResonanceScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        double factor = inputScale();
+        mouseX = (int) Math.floor(mouseX * factor);
+        mouseY = (int) Math.floor(mouseY * factor);
+        g.pose().pushPose();
+        g.pose().scale((float) (1.0 / factor), (float) (1.0 / factor), 1.0f);
+        try {
+            renderBoard(g, mouseX, mouseY, partialTick);
+        } finally {
+            g.pose().popPose();
+        }
+    }
+
+    private void renderBoard(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
 
         // 1. Draw Outer Dark Void Background
@@ -1562,6 +1592,9 @@ public class ResonanceScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        double factor = inputScale();
+        mx *= factor;
+        my *= factor;
         if (super.mouseClicked(mx, my, button)) return true;
 
         // Canvas interaction
@@ -1773,6 +1806,11 @@ public class ResonanceScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        double factor = inputScale();
+        mx *= factor;
+        my *= factor;
+        dx *= factor;
+        dy *= factor;
         if (drawingChalk && currentStroke != null) {
             int centerX = canvasX + canvasW / 2 + panX;
             int centerY = canvasY + canvasH / 2 + panY;
@@ -1818,6 +1856,9 @@ public class ResonanceScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        double factor = inputScale();
+        mx *= factor;
+        my *= factor;
         if (drawingChalk) {
             drawingChalk = false;
             currentStroke = null;
@@ -2036,6 +2077,9 @@ public class ResonanceScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        double factor = inputScale();
+        mx *= factor;
+        my *= factor;
         if (my >= trayY) {
             int max = Math.max(0, trayItems.size() * (TILE_W + 4) - (guiX + guiW - 12));
             trayScroll = (int) Math.max(0, Math.min(max, trayScroll - scrollY * 34));

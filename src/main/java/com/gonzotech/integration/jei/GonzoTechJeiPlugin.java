@@ -31,6 +31,24 @@ public final class GonzoTechJeiPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        var ingredients = registration.getJeiHelpers().getIngredientManager();
+        registration.addGlobalGuiHandler(new mezz.jei.api.gui.handlers.IGlobalGuiHandler() {
+            @Override
+            public java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
+                    double mouseX, double mouseY) {
+                if (!(net.minecraft.client.Minecraft.getInstance().screen instanceof
+                        com.gonzotech.chalkboard.client.ScholarNotesScreen notes)) return java.util.Optional.empty();
+                var stack = notes.recipeItemAt(mouseX, mouseY);
+                if (stack.isEmpty()) return java.util.Optional.empty();
+                return ingredients.createClickableIngredient(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                        stack, new net.minecraft.client.renderer.Rect2i((int) mouseX, (int) mouseY, 1, 1), false)
+                        .map(ingredient -> ingredient);
+            }
+        });
+    }
+
+    @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
         for (MachineJeiCategories.Definition definition : MachineJeiCategories.ALL) {

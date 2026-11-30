@@ -154,3 +154,7 @@ A/I = custom_alloy; `_` in this table denotes a blank, actual strings use spaces
 В0.3.340 автор утвердил G=second_grinder в центре PHP/PGP/PSP; прежний unused-G устранён. Native RecipeManager и recipe.matches/assemble проверяются; визуальное появление крафта в JEI и реальный progression-доступ не объявляются проверенными этим тестом. Категория обработки/гейты не менялись. [D-CONTENT1](CURRENT-STATE.md#d-content1), [AUDIT340](AUDIT.md#pipe340). Старые D-E* сюда не переносились.
 
 Предыдущая редакция профиля: [до синхронизации пакетов332](archive/editions/0.3.332/OUTDATED_BEFORE_AUTHOR_SYNC332_JEI.md); причина и границы — [HISTORY](HISTORY.md#author-sync332).
+
+## Переход из заметок — NOTES344, приёмка
+
+GonzoTechJeiPlugin.registerGuiHandlers регистрирует IGlobalGuiHandler: только для текущего ScholarNotesScreen он получает recipeItemAt и отдаёт IClickableIngredient<ItemStack>. Обработку R/U, переназначений и открытие окна выполняет JEI 20.0.0.4. Учитываются текущий кадр циклического рецепта и нижняя витрина; stale tooltip не используется. Screen не импортирует JEI API; сервер и клиент без JEI не загружают опциональный обработчик. Нет нового пакета/выдачи предметов/recipe transfer. Компиляция против установленного API PASS; интерактивный переход/возврат в клиенте ждёт приёмки.

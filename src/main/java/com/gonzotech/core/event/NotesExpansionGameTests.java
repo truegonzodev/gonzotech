@@ -43,10 +43,18 @@ public final class NotesExpansionGameTests {
     public static void knowledgeAndFavoritesSurviveSerialization(GameTestHelper h) {
         var progress = new PlayerChalkboardProgress();
         for (String flag : NotesObservedItems.FLAGS) progress.unlockNoteFlag(flag);
+        progress.unlockNoteFlag(ScholarNoteFlags.DEBUG_ALL);
         for (int id : new int[]{51, 62, 104, 61}) progress.setFavoriteNote(id, true);
         var stored = PlayerChalkboardProgress.CODEC.encodeStart(JsonOps.INSTANCE, progress).getOrThrow();
         var restored = PlayerChalkboardProgress.CODEC.parse(JsonOps.INSTANCE, stored).getOrThrow();
         h.assertTrue(restored.getNoteFlags().containsAll(NotesObservedItems.FLAGS), "material observations persisted");
+        var preview = new NotesState(0, false, false, false, restored.getNoteFlags());
+        for (var page : ScholarNotesContent.PAGES)
+            h.assertTrue(ScholarNotesContent.isUnlocked(page, preview), "saved debug preview opens page " + page.number());
+        restored.forgetNoteFlag(ScholarNoteFlags.DEBUG_ALL);
+        h.assertTrue(!ScholarUnlock.TUFF_AND_DISCOVERY_1_2H.isMet(
+                new NotesState(0, false, false, false, restored.getNoteFlags())),
+                "removing preview restores natural time and discovery gates");
         h.assertTrue(restored.getFavoriteNotes().equals(java.util.List.of(51,62,104,61)),
                 "old and new favorites and their order survive the same saved codec");
         var other = new PlayerChalkboardProgress();
