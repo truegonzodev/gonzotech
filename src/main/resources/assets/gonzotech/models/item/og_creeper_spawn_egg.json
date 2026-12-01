@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gonzotech:item/og_creeper_spawn_egg"
+  }
+}

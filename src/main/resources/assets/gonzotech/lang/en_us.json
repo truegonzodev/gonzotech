@@ -1406,5 +1406,19 @@
   "gui.gonzotech.notes.n104.body": "The geophone belongs to surveying; the card carries survey results to the next stage. Measure, record, then use the information.\n\nCheck the site and selected card before mining. A precise machine cannot repair a mistaken assignment.",
   "gui.gonzotech.notes.illustration.survey": "Schematic plan",
   "gui.gonzotech.notes.n105.title": "A lead-lined room",
-  "gui.gonzotech.notes.n105.body": "I built a 5×5×5 lead shell: floor, walls and ceiling. Lead-glass windows let me look inside, and a lead door closes the entrance. On the second layer I placed a lead chest, a chest, a barrel and a uranium block.\n\nFor this closed enclosure, the outgoing chunk transmission factor is about 2%: a 98% reduction. This includes the windows, closed door and the arrangement inside.\n\nOpening the door breaks containment. Even with it closed, the room is not safe on the inside: the sources are still nearby. Nor do these walls remove contamination already accumulated in the chunk."
+  "gui.gonzotech.notes.n105.body": "I built a 5×5×5 lead shell: floor, walls and ceiling. Lead-glass windows let me look inside, and a lead door closes the entrance. On the second layer I placed a lead chest, a chest, a barrel and a uranium block.\n\nFor this closed enclosure, the outgoing chunk transmission factor is about 2%: a 98% reduction. This includes the windows, closed door and the arrangement inside.\n\nOpening the door breaks containment. Even with it closed, the room is not safe on the inside: the sources are still nearby. Nor do these walls remove contamination already accumulated in the chunk.",
+  "entity.gonzotech.og_creeper": "OG Creeppa",
+  "item.gonzotech.og_creeper_spawn_egg": "OG Creeppa Spawn Egg",
+  "dialogue.gonzotech.og_creeper.friendly.0": "Do you hear something special in that rumble too?",
+  "dialogue.gonzotech.og_creeper.friendly.1": "I think we understand each other.",
+  "dialogue.gonzotech.og_creeper.friendly.2": "Quite a blast. I could hear it from here.",
+  "dialogue.gonzotech.og_creeper.fear.0": "Please... not here.",
+  "dialogue.gonzotech.og_creeper.fear.1": "I will step aside. You need some space, right?",
+  "dialogue.gonzotech.og_creeper.fear.2": "Take what you need. Just keep it quiet.",
+  "item.gonzotech.baby_creeper": "Baby Creeper",
+  "item.gonzotech.creeper_compost": "Creeper Compost",
+  "item.gonzotech.demon_core": "Demon Core",
+  "block.gonzotech.creeper_rose": "Creeper Rose",
+  "block.gonzotech.potted_creeper_rose": "Potted Creeper Rose",
+  "message.gonzotech.telifon.stress.excremania": "Cortisol: %s (Excremania)"
 }

@@ -207,6 +207,15 @@ public class ModItems {
 
     // ─────────────────────── Мобы ───────────────────────
     /** Яйцо призыва «альт-жителя» ({@code gonzotech:alt}); полноцветная PNG-текстура без тинтов (автор 27.09.2026). */
+    // Author-approved OG goods; no pet/compost/explosion mechanics until separately specified.
+    public static final DeferredItem<Item> BABY_CREEPER = ITEMS.registerSimpleItem("baby_creeper");
+    public static final DeferredItem<Item> CREEPER_COMPOST = ITEMS.registerSimpleItem("creeper_compost");
+    public static final DeferredItem<Item> DEMON_CORE = ITEMS.registerSimpleItem("demon_core");
+    public static final DeferredItem<BlockItem> CREEPER_ROSE = ITEMS.registerSimpleBlockItem("creeper_rose", ModBlocks.CREEPER_ROSE);
+
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> OG_CREEPER_SPAWN_EGG =
+        ITEMS.registerItem("og_creeper_spawn_egg", props -> new net.minecraft.world.item.SpawnEggItem(ModEntities.OG_CREEPER.get(), props));
+
     public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> ALT_SPAWN_EGG =
         ITEMS.registerItem("alt_spawn_egg", props -> new net.minecraft.world.item.SpawnEggItem(ModEntities.ALT.get(), props));
 

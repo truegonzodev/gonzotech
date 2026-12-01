@@ -42,6 +42,15 @@ public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
         DeferredRegister.createBlocks(GonzoTechMod.MOD_ID);
 
+    public static final DeferredBlock<net.minecraft.world.level.block.FlowerBlock> CREEPER_ROSE =
+        BLOCKS.registerBlock("creeper_rose", props -> new net.minecraft.world.level.block.FlowerBlock(
+            new net.minecraft.world.item.component.SuspiciousStewEffects(java.util.List.of()), props),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY));
+    public static final DeferredBlock<net.minecraft.world.level.block.FlowerPotBlock> POTTED_CREEPER_ROSE =
+        BLOCKS.registerBlock("potted_creeper_rose", props -> new net.minecraft.world.level.block.FlowerPotBlock(
+            () -> (net.minecraft.world.level.block.FlowerPotBlock) Blocks.FLOWER_POT,
+            CREEPER_ROSE, props), BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY));
+
     /** ore id -> (host -> зарегистрированный блок этого host-варианта). */
     public static final Map<String, Map<Host, DeferredBlock<? extends Block>>> ORE_BLOCKS = new LinkedHashMap<>();
 

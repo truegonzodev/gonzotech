@@ -68,7 +68,8 @@ public class TelifonItem extends Item {
                 .withStyle(ChatFormatting.GRAY));
 
         // ── Психика: кортизол (стресс), кризис, зависимость ──
-        serverPlayer.sendSystemMessage(Component.translatable("message.gonzotech.telifon.stress",
+        serverPlayer.sendSystemMessage(Component.translatable(com.gonzotech.core.entity.Excremania.diagnosed(serverPlayer)
+                        ? "message.gonzotech.telifon.stress.excremania" : "message.gonzotech.telifon.stress",
                         percent(pointsToPercent(psyche.getStress()))).withStyle(ChatFormatting.GRAY));
         serverPlayer.sendSystemMessage(Component.translatable("message.gonzotech.telifon.crisis",
                         percent(pointsToPercent(psyche.getCrisis()))).withStyle(ChatFormatting.GRAY));

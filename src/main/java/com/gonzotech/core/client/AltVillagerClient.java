@@ -14,5 +14,6 @@ public final class AltVillagerClient {
     /** Рендерер «альт-жителя». */
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.gonzotech.core.registry.ModEntities.ALT.get(), AltVillagerRenderer::new);
+        event.registerEntityRenderer(com.gonzotech.core.registry.ModEntities.OG_CREEPER.get(), OgCreeperRenderer::new);
     }
 }

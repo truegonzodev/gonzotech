@@ -433,6 +433,11 @@ public class ModCreativeTabs {
                 output.accept(com.gonzotech.machines.registry.ModMachines.THIRD_BATTERY_ITEM.get());
                 // Яйцо призыва «альт-жителя» (автор 27.09.2026) — рядом с вёдрами и канистрой.
                 output.accept(ModItems.ALT_SPAWN_EGG.get());
+                output.accept(ModItems.OG_CREEPER_SPAWN_EGG.get());
+                output.accept(ModItems.BABY_CREEPER.get());
+                output.accept(ModItems.CREEPER_ROSE.get());
+                output.accept(ModItems.CREEPER_COMPOST.get());
+                output.accept(ModItems.DEMON_CORE.get());
                 // Промышленная взрывчатка — в самом конце вкладки.
                 output.accept(ModItems.INDUSTRIAL_TNT_ITEM.get());
                 output.accept(ModItems.TUNNEL_TNT_ITEM.get());

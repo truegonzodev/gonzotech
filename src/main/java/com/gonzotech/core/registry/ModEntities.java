@@ -13,7 +13,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Реестр сущностей мода. Пока один моб — «альт-житель».
+ * Реестр сущностей: альт-житель, OG Creeppa и туннельная ТНТ.
  *
  * <p>Габариты, eye height, tracking range и категория MISC — точь-в-точь как у
  * ванильного вилладжера ({@code EntityType.VILLAGER}): 0.6×1.95, глаза 1.62.</p>
@@ -41,6 +41,12 @@ public class ModEntities {
             .updateInterval(10)
             .build(ResourceKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "tunnel_tnt"))));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gonzotech.core.entity.OgCreeperEntity>> OG_CREEPER =
+        ENTITIES.register("og_creeper", () -> EntityType.Builder.of(com.gonzotech.core.entity.OgCreeperEntity::new, MobCategory.MISC)
+            .sized(0.6F, 1.7F).eyeHeight(1.445F).clientTrackingRange(8)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "og_creeper"))));
 
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);

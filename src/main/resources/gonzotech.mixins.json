@@ -54,7 +54,10 @@
     "CreativeRadiationTransferMixin",
     "InvWrapperSlotCapacityMixin",
     "SidedInvWrapperSlotCapacityMixin",
-    "HopperSlotCapacityMixin"
+    "HopperSlotCapacityMixin",
+    "CreeperExcremaniaMixin",
+    "CreeperTargetExcremaniaMixin",
+    "CreeperSwellExcremaniaMixin"
   ],
   "client": [
     "client.AdvancementTabMixin",

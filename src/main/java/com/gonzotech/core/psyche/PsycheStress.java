@@ -259,7 +259,8 @@ public final class PsycheStress {
         int before = psyche.getStress();
         // «Зуд» (химия): +10 / +20 / +40 % к прибавкам стресса (автор 22.09.2026).
         int gains = (int) Math.round(tally.gains * PsycheChemical.stressMultiplier(player));
-        int after = clamp(before + bonus(addiction, gains) - tally.losses);
+        int passive = com.gonzotech.core.entity.Excremania.passiveGain(player, bonus(addiction, gains));
+        int after = clamp(before + passive - tally.losses);
         if (after != before) {
             psyche.setStress(after);
             save(player, psyche);

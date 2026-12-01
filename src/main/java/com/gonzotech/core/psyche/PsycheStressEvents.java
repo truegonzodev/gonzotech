@@ -91,6 +91,8 @@ public final class PsycheStressEvents {
         double radius = PsycheStress.EXPLOSION_NEAR_RADIUS;
         AABB box = new AABB(center, center).inflate(radius);
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+            // OG diagnosis replaces the observation reaction. Damage remains a separate event.
+            if (com.gonzotech.core.entity.Excremania.diagnosed(player)) continue;
             PsycheStress.gain(player, PsycheStress.EXPLOSION_NEAR_BURST);
         }
     }

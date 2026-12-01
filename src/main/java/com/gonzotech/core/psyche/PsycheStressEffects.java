@@ -369,7 +369,9 @@ public final class PsycheStressEffects {
             // ── разовые события шкал (числа — константы PsycheStress) ──
             case "damage" -> PsycheStress.gain(player, PsycheStress.DAMAGE_BURST);
             case "explosion" -> {
-                PsycheStress.gain(player, PsycheStress.EXPLOSION_NEAR_BURST);
+                if (com.gonzotech.core.entity.Excremania.diagnosed(player)) {
+                    com.gonzotech.core.entity.Excremania.observeExplosion(player);
+                } else PsycheStress.gain(player, PsycheStress.EXPLOSION_NEAR_BURST);
                 PsycheStress.gain(player, PsycheStress.EXPLOSION_DAMAGE_BURST);
             }
             case "pet_death" -> {
