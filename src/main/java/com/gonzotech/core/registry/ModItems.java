@@ -208,8 +208,13 @@ public class ModItems {
     // ─────────────────────── Мобы ───────────────────────
     /** Яйцо призыва «альт-жителя» ({@code gonzotech:alt}); полноцветная PNG-текстура без тинтов (автор 27.09.2026). */
     // Author-approved OG goods; no pet/compost/explosion mechanics until separately specified.
-    public static final DeferredItem<Item> BABY_CREEPER = ITEMS.registerSimpleItem("baby_creeper");
-    public static final DeferredItem<Item> CREEPER_COMPOST = ITEMS.registerSimpleItem("creeper_compost");
+    public static final DeferredItem<BlockItem> CUTE_SOIL = ITEMS.registerSimpleBlockItem("cute_soil", ModBlocks.CUTE_SOIL);
+    public static final DeferredItem<BlockItem> VICIOUS_SOIL = ITEMS.registerSimpleBlockItem("vicious_soil", ModBlocks.VICIOUS_SOIL);
+    public static final DeferredItem<BlockItem> ACTIVE_SOIL = ITEMS.registerSimpleBlockItem("active_soil", ModBlocks.ACTIVE_SOIL);
+    public static final DeferredItem<BlockItem> ABSOLUTE_TERRITORY = ITEMS.registerSimpleBlockItem("absolute_territory", ModBlocks.ABSOLUTE_TERRITORY);
+
+    public static final DeferredItem<Item> BABY_CREEPER = ITEMS.registerItem("baby_creeper", com.gonzotech.core.item.BabyCreeperItem::new);
+    public static final DeferredItem<Item> CREEPER_COMPOST = ITEMS.registerItem("creeper_compost", com.gonzotech.core.item.CreeperCompostItem::new);
     public static final DeferredItem<Item> DEMON_CORE = ITEMS.registerSimpleItem("demon_core");
     public static final DeferredItem<BlockItem> CREEPER_ROSE = ITEMS.registerSimpleBlockItem("creeper_rose", ModBlocks.CREEPER_ROSE);
 

@@ -47,6 +47,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FORMALDEHYDE_FIRE_DUST_LARGE =
             PARTICLE_TYPES.register("formaldehyde_fire_dust_large", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> QUESTION_MARK =
+            PARTICLE_TYPES.register("question_mark", () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 }

@@ -4,6 +4,10 @@
     "gonzotech:lunar_dirt",
     "gonzotech:lunar_sand",
     "gonzotech:martian_dirt",
-    "gonzotech:dead_sand"
+    "gonzotech:dead_sand",
+    "gonzotech:cute_soil",
+    "gonzotech:vicious_soil",
+    "gonzotech:active_soil",
+    "gonzotech:absolute_territory"
   ]
 }

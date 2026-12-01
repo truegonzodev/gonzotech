@@ -71,6 +71,9 @@ public class GonzoTechMod {
             com.gonzotech.core.registry.ModEntities.OG_CREEPER.get(),
             com.gonzotech.core.entity.OgCreeperEntity.createAttributes().build()));
         com.gonzotech.core.entity.Excremania.register(modEventBus);
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(
+            com.gonzotech.core.registry.ModEntities.BABY_CREEPER.get(),
+            com.gonzotech.core.entity.BabyCreeperEntity.createAttributes().build()));
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->
             ((net.minecraft.world.level.block.FlowerPotBlock) net.minecraft.world.level.block.Blocks.FLOWER_POT)
                 .addPlant(ModBlocks.CREEPER_ROSE.getId(), ModBlocks.POTTED_CREEPER_ROSE)));

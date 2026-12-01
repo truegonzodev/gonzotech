@@ -31,10 +31,25 @@ public final class OgCreeperTrades {
         }
     }
 
+    public static void upgradeCompost(MerchantOffers offers, RandomSource random) {
+        for (int i=0;i<offers.size();i++) {
+            var old=offers.get(i);
+            if (!old.getResult().is(ModItems.CREEPER_COMPOST.get())) continue;
+            var replacement=offer(4,random);
+            for(int use=0;use<Math.min(USES,old.getUses());use++) replacement.increaseUses();
+            offers.set(i,replacement);
+        }
+    }
+
     private static Item fish(RandomSource r) { return r.nextBoolean() ? Items.COD : Items.SALMON; }
     private static int between(RandomSource r, int lo, int hi) { return lo + r.nextInt(hi - lo + 1); }
 
     private static MerchantOffer offer(int kind, RandomSource r) {
+        if (kind == 4) {
+            return new MerchantOffer(new ItemCost(Items.MOSS_BLOCK, between(r, 40, 64)),
+                    Optional.of(new ItemCost(fish(r), between(r, 10, 16))),
+                    new ItemStack(ModItems.CREEPER_COMPOST.get()), USES, 0, 0.0F);
+        }
         if (kind >= 5) {
             boolean demon = kind == 6;
             return new MerchantOffer(new ItemCost(fish(r), demon ? 64 : between(r, 32, 64)),

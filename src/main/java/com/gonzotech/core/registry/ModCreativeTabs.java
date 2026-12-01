@@ -362,6 +362,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.URANIUM_235.get());
                 output.accept(ModItems.URANIUM_233.get());
                 output.accept(ModItems.WEAPONS_PLUTONIUM.get());
+                output.accept(ModItems.DEMON_CORE.get());
                 output.accept(ModItems.PLUTONIUM_238.get());
                 output.accept(ModItems.PLUTONIUM_242.get());
                 output.accept(ModItems.THORIUM_229.get());
@@ -437,7 +438,11 @@ public class ModCreativeTabs {
                 output.accept(ModItems.BABY_CREEPER.get());
                 output.accept(ModItems.CREEPER_ROSE.get());
                 output.accept(ModItems.CREEPER_COMPOST.get());
-                output.accept(ModItems.DEMON_CORE.get());
+                output.accept(ModItems.CUTE_SOIL.get());
+                output.accept(ModItems.VICIOUS_SOIL.get());
+                output.accept(ModItems.ACTIVE_SOIL.get());
+                output.accept(ModItems.ABSOLUTE_TERRITORY.get());
+
                 // Промышленная взрывчатка — в самом конце вкладки.
                 output.accept(ModItems.INDUSTRIAL_TNT_ITEM.get());
                 output.accept(ModItems.TUNNEL_TNT_ITEM.get());

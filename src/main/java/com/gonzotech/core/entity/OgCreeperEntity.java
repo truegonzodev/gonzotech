@@ -68,10 +68,12 @@ public class OgCreeperEntity extends AbstractVillager {
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putLong("OgRestockDay", lastRestockDay);
+        tag.putInt("GtTradesVersion", 2);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         lastRestockDay = tag.contains("OgRestockDay") ? tag.getLong("OgRestockDay") : Math.max(0, level().getDayTime() / 24000L);
+        if (tag.getInt("GtTradesVersion") < 2 && offers != null) OgCreeperTrades.upgradeCompost(offers, random);
         setPersistenceRequired(); // Also uphold this contract for command-created/saved entities.
     }
     public void restockForDay(long day) {

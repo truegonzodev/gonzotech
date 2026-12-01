@@ -42,6 +42,19 @@ public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
         DeferredRegister.createBlocks(GonzoTechMod.MOD_ID);
 
+    public static final DeferredBlock<com.gonzotech.core.block.CompostSoilBlock> CUTE_SOIL =
+        BLOCKS.registerBlock("cute_soil", props -> new com.gonzotech.core.block.CompostSoilBlock(
+            com.gonzotech.core.block.CompostSoilBlock.Kind.CUTE, props), BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT));
+    public static final DeferredBlock<com.gonzotech.core.block.CompostSoilBlock> VICIOUS_SOIL =
+        BLOCKS.registerBlock("vicious_soil", props -> new com.gonzotech.core.block.CompostSoilBlock(
+            com.gonzotech.core.block.CompostSoilBlock.Kind.VICIOUS, props), BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT));
+    public static final DeferredBlock<com.gonzotech.core.block.CompostSoilBlock> ACTIVE_SOIL =
+        BLOCKS.registerBlock("active_soil", props -> new com.gonzotech.core.block.CompostSoilBlock(
+            com.gonzotech.core.block.CompostSoilBlock.Kind.ACTIVE, props), BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT));
+    public static final DeferredBlock<com.gonzotech.core.block.CompostSoilBlock> ABSOLUTE_TERRITORY =
+        BLOCKS.registerBlock("absolute_territory", props -> new com.gonzotech.core.block.CompostSoilBlock(
+            com.gonzotech.core.block.CompostSoilBlock.Kind.ABSOLUTE, props), BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT));
+
     public static final DeferredBlock<net.minecraft.world.level.block.FlowerBlock> CREEPER_ROSE =
         BLOCKS.registerBlock("creeper_rose", props -> new net.minecraft.world.level.block.FlowerBlock(
             new net.minecraft.world.item.component.SuspiciousStewEffects(java.util.List.of()), props),

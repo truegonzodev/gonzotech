@@ -1420,5 +1420,10 @@
   "item.gonzotech.demon_core": "Ядро демона",
   "block.gonzotech.creeper_rose": "Роза крипера",
   "block.gonzotech.potted_creeper_rose": "Роза крипера в горшке",
-  "message.gonzotech.telifon.stress.excremania": "Кортизол: %s (Экрексимания)"
+  "message.gonzotech.telifon.stress.excremania": "Кортизол: %s (Экрексимания)",
+  "block.gonzotech.cute_soil": "Няшная земля",
+  "block.gonzotech.vicious_soil": "Порочная земля",
+  "block.gonzotech.active_soil": "Активная почва",
+  "block.gonzotech.absolute_territory": "Абсолютная территория",
+  "entity.gonzotech.baby_creeper": "Бейби-крипер"
 }

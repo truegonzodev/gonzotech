@@ -1420,5 +1420,10 @@
   "item.gonzotech.demon_core": "Demon Core",
   "block.gonzotech.creeper_rose": "Creeper Rose",
   "block.gonzotech.potted_creeper_rose": "Potted Creeper Rose",
-  "message.gonzotech.telifon.stress.excremania": "Cortisol: %s (Excremania)"
+  "message.gonzotech.telifon.stress.excremania": "Cortisol: %s (Excremania)",
+  "block.gonzotech.cute_soil": "Cute Soil",
+  "block.gonzotech.vicious_soil": "Vicious Soil",
+  "block.gonzotech.active_soil": "Active Soil",
+  "block.gonzotech.absolute_territory": "Absolute Territory",
+  "entity.gonzotech.baby_creeper": "Baby Creeper"
 }

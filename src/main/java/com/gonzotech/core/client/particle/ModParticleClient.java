@@ -19,6 +19,7 @@ public final class ModParticleClient {
         event.registerSpriteSet(ModParticles.REACTOR_DUST.get(), ReactorDustParticle.Provider::new);
         event.registerSpriteSet(ModParticles.RADIATION_MIST.get(), RadiationMistParticle.Provider::new);
         event.registerSpriteSet(ModParticles.HOT_PIPE.get(), HotPipeParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.QUESTION_MARK.get(), net.minecraft.client.particle.HeartParticle.AngryVillagerProvider::new);
         event.registerSpriteSet(ModParticles.ETHANOL_FIRE_DUST.get(),
             sprites -> new LiquidFireDustParticle.Provider(sprites, 0x3AC5DE, 0.9F));
         event.registerSpriteSet(ModParticles.ETHANOL_FIRE_DUST_LARGE.get(),

@@ -48,6 +48,12 @@ public class ModEntities {
             .build(ResourceKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "og_creeper"))));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gonzotech.core.entity.BabyCreeperEntity>> BABY_CREEPER =
+        ENTITIES.register("baby_creeper", () -> EntityType.Builder.of(com.gonzotech.core.entity.BabyCreeperEntity::new, MobCategory.CREATURE)
+            .sized(0.3F, 0.85F).eyeHeight(0.72F).clientTrackingRange(8)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "baby_creeper"))));
+
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
     }

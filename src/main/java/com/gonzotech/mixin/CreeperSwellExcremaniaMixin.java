@@ -18,6 +18,9 @@ public abstract class CreeperSwellExcremaniaMixin {
     @Shadow private LivingEntity target;
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void gonzotech$forgetProtectedTarget(CallbackInfo ci) {
+        if (com.gonzotech.core.entity.BabyCreeperEffects.hesitate(creeper)) {
+            creeper.setSwellDir(-1); ci.cancel(); return;
+        }
         if (ExcremaniaEvents.protectedFrom(creeper, target)) {
             target = null;
             if (!creeper.isIgnited()) creeper.setSwellDir(-1);

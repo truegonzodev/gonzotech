@@ -23,6 +23,10 @@ public abstract class CreeperExcremaniaMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void gonzotech$protectBeforeFuse(CallbackInfo ci) {
         var self = (Creeper)(Object)this;
+        if (com.gonzotech.core.entity.BabyCreeperEffects.hesitate(self)) {
+            swell = oldSwell = 0;
+            self.setSwellDir(-1);
+        }
         if (ExcremaniaEvents.protectedFrom(self, self.getTarget())) {
             self.setTarget(null);
             if (!self.isIgnited()) {
