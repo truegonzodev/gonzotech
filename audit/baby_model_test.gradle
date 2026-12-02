@@ -1,0 +1,22 @@
+// Run: gradle -I audit/baby_model_test.gradle babyModelTest --offline --no-configuration-cache
+allprojects {
+    afterEvaluate {
+        tasks.register('compileBabyModelTest', JavaCompile) {
+            dependsOn tasks.named('classes')
+            source = files('audit/BabyCreeperModelSelfTest.java')
+            classpath = sourceSets.main.runtimeClasspath
+            destinationDirectory = layout.buildDirectory.dir('audit/baby347/classes')
+            options.release = 21
+            options.encoding = 'UTF-8'
+        }
+        tasks.register('babyModelTest', JavaExec) {
+            dependsOn tasks.named('compileBabyModelTest')
+            classpath = sourceSets.main.runtimeClasspath + files(layout.buildDirectory.dir('audit/baby347/classes'))
+            mainClass = 'BabyCreeperModelSelfTest'
+            workingDir = layout.buildDirectory.dir('audit/baby347').get().asFile
+            doFirst { workingDir.mkdirs() }
+            args file('audit/fixtures/baby347/baby_creeper.json').absolutePath,
+                 layout.buildDirectory.file('audit/baby347/mesh.json').get().asFile.absolutePath
+        }
+    }
+}
