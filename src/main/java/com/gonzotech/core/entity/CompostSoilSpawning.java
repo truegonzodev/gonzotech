@@ -36,17 +36,26 @@ public final class CompostSoilSpawning {
     }
     private static final class Sector {
         final EnumMap<Kind,LongOpenHashSet> tiles=new EnumMap<>(Kind.class);
+        final EnumMap<Kind,BlockPos> pending=new EnumMap<>(Kind.class);
         final long key;
         long checked;
         Sector(long key,long tick){this.key=key;checked=tick;for(var k:Kind.values())tiles.put(k,new LongOpenHashSet());}
         boolean empty(){return tiles.values().stream().allMatch(Set::isEmpty);}
     }
+    enum Outcome { SPAWNED, INACTIVE_CHUNK, STALE_TILE, UNTRACKED, OCCUPIED, CAP, PLACEMENT, PEACEFUL }
+    private static final class Stats {
+        long rolls, won, retries;
+        final long[] outcomes=new long[Outcome.values().length];
+    }
     private static final class Index {
         final Long2ObjectOpenHashMap<Sector> sectors=new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<LongOpenHashSet> chunks=new Long2ObjectOpenHashMap<>();
         List<Sector> rotation=List.of(); boolean dirty=true;int cursor;
+        final EnumMap<Kind,Stats> stats=new EnumMap<>(Kind.class);
+        Index(){for(var kind:Kind.values())stats.put(kind,new Stats());}
         long countedTick=Long.MIN_VALUE;
         final EnumMap<MobCategory,Integer> counts=new EnumMap<>(MobCategory.class);
+        final EnumMap<MobCategory,Integer> soilCounts=new EnumMap<>(MobCategory.class);
     }
     private static long sector(BlockPos p){return BlockPos.asLong(p.getX()>>6,p.getY()>>5,p.getZ()>>6);}
     public static void add(ServerLevel level,BlockPos pos,Kind kind){
@@ -60,7 +69,7 @@ public final class CompostSoilSpawning {
     public static void remove(ServerLevel level,BlockPos pos){
         var index=WORLDS.get(level);if(index==null)return;
         var s=index.sectors.get(sector(pos));
-        if(s!=null){for(var set:s.tiles.values())set.remove(pos.asLong());if(s.empty()){index.sectors.remove(sector(pos));index.dirty=true;}}
+        if(s!=null){s.pending.values().removeIf(pos::equals);for(var set:s.tiles.values())set.remove(pos.asLong());if(s.empty()){index.sectors.remove(sector(pos));index.dirty=true;}}
         long chunk=net.minecraft.world.level.ChunkPos.asLong(pos);var set=index.chunks.get(chunk);
         if(set!=null){set.remove(pos.asLong());if(set.isEmpty())index.chunks.remove(chunk);}
         if(index.sectors.isEmpty())WORLDS.remove(level);
@@ -84,28 +93,45 @@ public final class CompostSoilSpawning {
     }
     @SubscribeEvent public static void unloaded(LevelEvent.Unload event){WORLDS.remove(event.getLevel());}
     @SubscribeEvent public static void stopped(ServerStoppedEvent event){WORLDS.clear();allTypes=null;}
-    @SubscribeEvent public static void tick(LevelTickEvent.Post event){
+    @SubscribeEvent public static void tick(LevelTickEvent.Pre event){
         if(!(event.getLevel() instanceof ServerLevel level))return;
+        if(!level.tickRateManager().runsNormally())return;
         var index=WORLDS.get(level);if(index==null)return;
         if(index.dirty){index.rotation=new ArrayList<>(index.sectors.values());index.cursor=0;index.dirty=false;}
         int n=index.rotation.size();if(n==0)return;
-        // At most 32 sectors per tick. Each sector gets one trial per kind per second, never an accumulating job queue.
+        // Run before vanilla spawning: removals can free budget for a waiting soil before slimes refill it.
+        // At most 32 sectors/tick; at most one pending trial per kind/sector, never a growing queue.
         for(int budget=0;budget<Math.min(32,n);budget++){
             var s=index.rotation.get(index.cursor++%n);if(index.cursor==n)index.cursor=0;
-            long elapsed=level.getGameTime()-s.checked;if(elapsed<20)continue;
-            s.checked=level.getGameTime();elapsed=Math.min(elapsed,1200);
-            if(!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING))continue;
+            long elapsed=level.getGameTime()-s.checked;
+            boolean rollDue=elapsed>=20;
+            if(rollDue){s.checked=level.getGameTime();elapsed=Math.min(elapsed,1200);}
+            if(!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)){s.pending.clear();continue;}
             for(var kind:Kind.values()){
-                var set=s.tiles.get(kind);if(set.isEmpty())continue;
+                var set=s.tiles.get(kind);if(set.isEmpty()){s.pending.remove(kind);continue;}
+                if(kind==Kind.CUTE && !level.isDay()){s.pending.remove(kind);continue;}
+                var waiting=s.pending.get(kind);
+                if(waiting!=null){
+                    var stats=index.stats.get(kind);stats.retries++;
+                    var outcome=attempt(level,index,waiting,kind);
+                    stats.outcomes[outcome.ordinal()]++;
+                    if(outcome!=Outcome.CAP)s.pending.remove(kind);
+                    continue;
+                }
+                if(!rollDue)continue;
                 int neighbors=0;BlockPos origin=BlockPos.of(s.key);
                 // Nine constant lookups: a 25x25 field crossing sector borders still shares one rate.
                 for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
                     var nearby=index.sectors.get(BlockPos.asLong(origin.getX()+dx,origin.getY(),origin.getZ()+dz));
                     if(nearby!=null)neighbors+=nearby.tiles.get(kind).size();
                 }
+                index.stats.get(kind).rolls++;
                 if(level.random.nextDouble()>=CompostSoilRates.probability(kind,set.size(),neighbors,elapsed,level.isDay()))continue;
                 long[] positions=set.toLongArray();BlockPos pos=BlockPos.of(positions[level.random.nextInt(positions.length)]);
-                attempt(level,index,pos,kind);
+                var stats=index.stats.get(kind);stats.won++;
+                var outcome=attempt(level,index,pos,kind);
+                stats.outcomes[outcome.ordinal()]++;
+                if(outcome==Outcome.CAP)s.pending.put(kind,pos);
             }
         }
     }
@@ -130,37 +156,44 @@ public final class CompostSoilSpawning {
             || mob.getClassification(true)!=MobCategory.MISC && !mob.isPersistenceRequired() && !mob.requiresCustomPersistence());
     }
     private static MobCategory capCategory(EntityType<?> type){return type.getCategory()==MobCategory.MISC?MobCategory.CREATURE:type.getCategory();}
-    private static boolean capAvailable(ServerLevel level,Index index,EntityType<?> type){
-        var state=level.getChunkSource().getLastSpawnState();if(state==null)return false;
-        var category=capCategory(type);int cap=category.getMaxInstancesPerChunk()*state.getSpawnableChunkCount()/289;
-        if(cap<=0)return false;
+    private static void countMobs(ServerLevel level,Index index){
         // Only on an actual rare successful trial: one loaded-entity census at most per tick.
         // Vanilla persistence exemptions remain, except for soil-created mobs: NPC rolls must consume a budget too.
         if(index.countedTick!=level.getGameTime()){
-            index.counts.clear();
+            index.counts.clear();index.soilCounts.clear();
             for(var entity:level.getAllEntities())if(entity instanceof Mob mob && countsTowardsCap(mob)){
                 var actual=mob.getClassification(true);
-                index.counts.merge(actual==MobCategory.MISC?MobCategory.CREATURE:actual,1,Integer::sum);
+                var category=actual==MobCategory.MISC?MobCategory.CREATURE:actual;
+                index.counts.merge(category,1,Integer::sum);
+                if(mob.getPersistentData().getBoolean("GtCompostSpawn"))index.soilCounts.merge(category,1,Integer::sum);
             }
             index.countedTick=level.getGameTime();
         }
-        return hasRoom(index.counts.getOrDefault(category,0),state.getSpawnableChunkCount(),category);
     }
-    private static boolean attempt(ServerLevel level,Index index,BlockPos soil,Kind kind){
-        if(!level.hasChunkAt(soil) || !level.isPositionEntityTicking(soil) || !level.getWorldBorder().isWithinBounds(soil))return false;
-        if(!(level.getBlockState(soil).getBlock() instanceof CompostSoilBlock block) || block.kind()!=kind)return false;
+    private static boolean capAvailable(ServerLevel level,Index index,EntityType<?> type){
+        var state=level.getChunkSource().getLastSpawnState();if(state==null)return false;
+        countMobs(level,index);
+        return hasRoomWithReserve(index.counts,index.soilCounts,state.getSpawnableChunkCount(),capCategory(type));
+    }
+    private static Outcome attempt(ServerLevel level,Index index,BlockPos soil,Kind kind){
+        if(!level.hasChunkAt(soil) || !level.isPositionEntityTicking(soil) || !level.getWorldBorder().isWithinBounds(soil))return Outcome.INACTIVE_CHUNK;
+        if(!(level.getBlockState(soil).getBlock() instanceof CompostSoilBlock block) || block.kind()!=kind)return Outcome.STALE_TILE;
         // Player-tracked chunks only. No 24-block vanilla minimum: these are deliberately local artificial trials.
-        if(level.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(soil),false).stream().noneMatch(p->p.isAlive()&&!p.isSpectator()))return false;
-        if(occupied(level,soil) && level.random.nextDouble()>=.02)return false;
+        if(level.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(soil),false).stream().noneMatch(p->p.isAlive()&&!p.isSpectator()))return Outcome.UNTRACKED;
+        if(occupied(level,soil) && level.random.nextDouble()>=.02)return Outcome.OCCUPIED;
+        boolean hadBudget=false;
+        if((kind==Kind.VICIOUS || kind==Kind.ACTIVE) && level.getDifficulty()==Difficulty.PEACEFUL)return Outcome.PEACEFUL;
         for(int retry=0;retry<12;retry++){
             var type=choose(level,kind);
             if(excluded(type) || type.getCategory()==MobCategory.MONSTER && level.getDifficulty()==Difficulty.PEACEFUL)continue;
             if(!capAvailable(level,index,type))continue;
+            hadBudget=true;
             if (!spawnOnTile(level,soil,type)) continue;
             index.counts.merge(capCategory(type),1,Integer::sum);
-            return true;
+            index.soilCounts.merge(capCategory(type),1,Integer::sum);
+            return Outcome.SPAWNED;
         }
-        return false;
+        return hadBudget?Outcome.PLACEMENT:Outcome.CAP;
     }
     /** Placement stage; caller has already checked trial, occupancy and category budget. */
     static boolean spawnOnTile(ServerLevel level,BlockPos soil,EntityType<?> type){
@@ -186,9 +219,64 @@ public final class CompostSoilSpawning {
                 || !level.noCollision(mob) || !level.getEntities(mob,box).isEmpty() || !level.addFreshEntity(mob))return false;
             return true;
     }
+    @SubscribeEvent public static void commands(net.neoforged.neoforge.event.RegisterCommandsEvent event){
+        var root=net.minecraft.commands.Commands.literal("soil").requires(s->s.hasPermission(2))
+            .executes(ctx->report(ctx.getSource(),BlockPos.containing(ctx.getSource().getPosition()).below()))
+            .then(net.minecraft.commands.Commands.argument("pos",net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                .executes(ctx->report(ctx.getSource(),net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx,"pos"))));
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("gonzotech")
+            .then(net.minecraft.commands.Commands.literal("debug").then(root)));
+    }
+    private static int report(net.minecraft.commands.CommandSourceStack source,BlockPos pos){
+        for(String line:diagnostics(source.getLevel(),pos)){
+            source.sendSuccess(()->net.minecraft.network.chat.Component.literal(line),false);
+            com.mojang.logging.LogUtils.getLogger().info("[GT-SOIL] {}",line);
+        }
+        return 1;
+    }
+    static List<String> diagnostics(ServerLevel level,BlockPos pos){
+        List<String> lines=new ArrayList<>();var index=WORLDS.get(level);
+        lines.add("SOIL "+level.dimension().location()+" "+pos.toShortString()+"; gameTime="+level.getGameTime()
+            +"; indexed="+indexedTiles(level)+"; sectors="+(index==null?0:index.sectors.size())
+            +"; doMobSpawning="+level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)+"; day="+level.isDay()+"; difficulty="+level.getDifficulty());
+        boolean loaded=level.hasChunkAt(pos);
+        boolean tracked=loaded && level.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(pos),false)
+            .stream().anyMatch(p->p.isAlive()&&!p.isSpectator());
+        lines.add("tile="+(loaded?BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()):"unloaded")
+            +"; ticking="+(loaded && level.isPositionEntityTicking(pos))+"; tracked="+tracked
+            +"; occupied24="+(loaded && occupied(level,pos)));
+        var census=new Index();countMobs(level,census);var state=level.getChunkSource().getLastSpawnState();
+        int chunks=state==null?0:state.getSpawnableChunkCount();
+        StringBuilder caps=new StringBuilder("spawnableChunks="+chunks+"; caps:");
+        for(var cat:MobCategory.values())if(cat!=MobCategory.MISC)
+            caps.append(' ').append(cat.getName()).append('=').append(census.counts.getOrDefault(cat,0)).append('/')
+                .append((long)cat.getMaxInstancesPerChunk()*chunks/289);
+        caps.append("; soilOverflow=").append(reserveUsed(census.counts,census.soilCounts,chunks)).append("/14");
+        lines.add(caps.toString());
+        if(index!=null)for(var kind:Kind.values()){
+            var st=index.stats.get(kind);long pending=index.sectors.values().stream().filter(sec->sec.pending.containsKey(kind)).count();
+            StringBuilder row=new StringBuilder(kind+" rolls="+st.rolls+" won="+st.won+" retries="+st.retries+" pending="+pending);
+            for(var outcome:Outcome.values())row.append(' ').append(outcome).append('=').append(st.outcomes[outcome.ordinal()]);
+            lines.add(row.toString());
+        }
+        return lines;
+    }
     static int indexedTiles(ServerLevel level){
         var index=WORLDS.get(level);if(index==null)return 0;
         return index.chunks.values().stream().mapToInt(Set::size).sum();
+    }
+    // One shared reserve per dimension, not fourteen for every category or every field.
+    // Pre-existing vanilla overflow does not consume a soil slot; soil mobs outside base capacity do.
+    static int reserveUsed(Map<MobCategory,Integer> counts,Map<MobCategory,Integer> soils,int chunks){
+        int used=0;
+        for(var category:MobCategory.values())if(category!=MobCategory.MISC){
+            long cap=(long)category.getMaxInstancesPerChunk()*chunks/289;
+            used+=(int)Math.min(soils.getOrDefault(category,0),Math.max(0L,counts.getOrDefault(category,0)-cap));
+        }
+        return used;
+    }
+    static boolean hasRoomWithReserve(Map<MobCategory,Integer> counts,Map<MobCategory,Integer> soils,int chunks,MobCategory category){
+        return chunks>0 && (hasRoom(counts.getOrDefault(category,0),chunks,category) || reserveUsed(counts,soils,chunks)<14);
     }
     static boolean hasRoom(int count,int spawnableChunks,MobCategory category){
         return count < (long)category.getMaxInstancesPerChunk()*spawnableChunks/289;

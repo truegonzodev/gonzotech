@@ -1045,3 +1045,12 @@ validate.py через прежний Windows-adapter: 3319 JSON, RU/EN 1427/142
 
 
 Документационные проверки 0.3.348 через прежний Windows-adapter: docs_structure_test.py PASS (233 снимка, 75 оригиналов, lifecycle/ownership); doc_links.py — 2233 ссылки, 0 битых; git diff --check PASS. Новые ресурсы/JSON в этом исправлении не создавались.
+
+
+<a id="soil349"></a>
+## SOIL346 / 0.3.349 — полный путь почв и резерв
+
+Расширение CompostPetGameTests: soilSharedReserve проверяет совместное использование 14 мест разными категориями, старое ванильное превышение, освобождение бюджета и запрет при нуле spawning chunks. soilSchedulerAndPendingBudget проходит event bus → индекс → бросок → условия чанка/игрока/бюджета → реальное создание на всех четырёх почвах; затем насыщает базовый/дополнительный бюджет, проверяет ожидание без накопления, освобождение одного места и удаление выбранной почвы. Время/RNG контролируются fixture; это не измерение частот в клиенте. Прежний proximity-тест остаётся placement-тестом. compileJava PASS; нативный прогон/сборка и документационные проверки выполняются.
+
+
+Итог проверки 0.3.349: compileJava и build PASS; runRadiationTest — **66/66 required PASS**, включая оба новых теста. Первый прогон остановился на выключенном по умолчанию doMobSpawning в GameTest-мире; fixture теперь явно включает правило на время изолированного теста и восстанавливает исходное значение в finally. Runtime-проверка gamerule не обходится. Логи: build/soil349-tests.log (первый FAIL fixture), build/soil349-tests2.log (PASS), build/soil349-build.log (PASS). docs_structure_test.py — PASS (233 снимка/75 оригиналов/4173 source items), doc_links.py — 2233 ссылки, 0 битых; git diff --check PASS. Применён прежний Windows-адаптер путей/EOL без ослабления проверок. JAR build/libs/gonzotech-0.3.349.jar, SHA-256 `9c1c5fff716b49b9dc22a9a8378049235ca1dff3e11c771a7dba9f5b3161bbdc`. Игровая приёмка автора, длительная статистика поля и нагрузочный профиль с модпаком остаются открытыми.

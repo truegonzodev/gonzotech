@@ -57,6 +57,105 @@ public final class CompostPetGameTests {
         h.succeed();
     }
     @GameTest(template="radiation_empty")
+    public static void soilSharedReserve(GameTestHelper h){
+        var counts=new EnumMap<MobCategory,Integer>(MobCategory.class);
+        var soils=new EnumMap<MobCategory,Integer>(MobCategory.class);
+        counts.put(MobCategory.MONSTER,70);counts.put(MobCategory.CREATURE,40);
+        h.assertTrue(CompostSoilSpawning.hasRoomWithReserve(counts,soils,289,MobCategory.MONSTER),"vanilla full: reserve available");
+        counts.put(MobCategory.MONSTER,77);soils.put(MobCategory.MONSTER,7);
+        counts.put(MobCategory.CREATURE,47);soils.put(MobCategory.CREATURE,7);
+        h.assertTrue(CompostSoilSpawning.reserveUsed(counts,soils,289)==14,"fourteen shared across categories; old vanilla overflow excluded");
+        h.assertTrue(!CompostSoilSpawning.hasRoomWithReserve(counts,soils,289,MobCategory.MONSTER)
+            && !CompostSoilSpawning.hasRoomWithReserve(counts,soils,289,MobCategory.CREATURE),"neither category bypasses full reserve");
+        soils.put(MobCategory.CREATURE,6);counts.put(MobCategory.CREATURE,46);
+        h.assertTrue(CompostSoilSpawning.hasRoomWithReserve(counts,soils,289,MobCategory.MONSTER),"death frees a shared place");
+        counts.put(MobCategory.MONSTER,7);
+        h.assertTrue(CompostSoilSpawning.reserveUsed(counts,soils,289)==6,"base budget reclaimed after natural mobs disappear");
+        h.assertTrue(!CompostSoilSpawning.hasRoomWithReserve(counts,soils,0,MobCategory.MONSTER),"no spawning chunks: no bonus bypass");
+        h.succeed();
+    }
+    /** Complete event -> indexed sector -> probability -> gates -> real entity, not spawnOnTile shortcut. */
+    @GameTest(template="radiation_empty",batch="soil_scheduler",timeoutTicks=200)
+    public static void soilSchedulerAndPendingBudget(GameTestHelper h){
+        var level=h.getLevel();var p=player(h);
+        var pos=h.absolutePos(new BlockPos(1,230,1));var chunk=new net.minecraft.world.level.ChunkPos(pos);
+        var forced=new ArrayList<net.minecraft.world.level.ChunkPos>();
+        for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+            var c=new net.minecraft.world.level.ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(c.x,c.z,true))forced.add(c);
+            level.getChunk(c.x,c.z);
+        }
+        p.moveTo(pos.getX()+2.5,pos.getY()+1,pos.getZ()+.5,0,0);level.addNewPlayer(p);
+        h.runAfterDelay(40,()->{
+            var data=(net.minecraft.world.level.storage.ServerLevelData)level.getLevelData();
+            long originalTime=level.getGameTime(),originalDay=level.getDayTime();
+            var spawning=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+            boolean originalSpawning=spawning.get();
+            var created=new ArrayList<Mob>();
+            try{
+                spawning.set(true,level.getServer());
+                p.setChunkTrackingView(net.minecraft.server.level.ChunkTrackingView.of(chunk,10));
+                p.connection.chunkSender.dropChunk(p,chunk);
+                level.setDayTime(1000);level.updateSkyBrightness();
+                h.assertTrue(level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING),"test requires enabled spawning");
+                h.assertTrue(level.isPositionEntityTicking(pos),"actual entity-ticking chunk");
+                h.assertTrue(level.getChunkSource().chunkMap.getPlayers(chunk,false).contains(p),"actual tracked player, two blocks from soil");
+                h.assertTrue(level.getChunkSource().getLastSpawnState()!=null,"vanilla spawn state initialized");
+                long seed=0;
+                while(net.minecraft.util.RandomSource.create(seed).nextDouble()>=0.00001)seed++;
+                Block[] soils={ModBlocks.CUTE_SOIL.get(),ModBlocks.VICIOUS_SOIL.get(),ModBlocks.ACTIVE_SOIL.get(),ModBlocks.ABSOLUTE_TERRITORY.get()};
+                for(var soil:soils){
+                    level.setBlock(pos,soil.defaultBlockState(),3);
+                    level.setBlock(pos.above(),Blocks.AIR.defaultBlockState(),3);level.setBlock(pos.above(2),Blocks.AIR.defaultBlockState(),3);
+                    data.setGameTime(level.getGameTime()+20);level.random.setSeed(seed);
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(()->true,level));
+                    var mobs=level.getEntitiesOfClass(Mob.class,new AABB(pos).inflate(3));created.addAll(mobs);
+                    h.assertTrue(mobs.size()==1 && mobs.getFirst().getPersistentData().getBoolean("GtCompostSpawn"),"whole scheduler spawned on "+soil+": "+CompostSoilSpawning.diagnostics(level,pos));
+                    mobs.forEach(Entity::discard);level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+                }
+                level.setBlock(pos,ModBlocks.ACTIVE_SOIL.get().defaultBlockState(),3);
+                int cap=70*level.getChunkSource().getLastSpawnState().getSpawnableChunkCount()/289;
+                for(int i=0;i<cap+14;i++){
+                    var mob=EntityType.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
+                    mob.moveTo(pos.getX()+.5,pos.getY()+40,pos.getZ()+.5,0,0);mob.setNoAi(true);
+                    if(i>=cap)mob.getPersistentData().putBoolean("GtCompostSpawn",true);
+                    level.addFreshEntity(mob);created.add(mob);
+                }
+                data.setGameTime(level.getGameTime()+20);level.random.setSeed(seed);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(()->true,level));
+                h.assertTrue(level.getEntitiesOfClass(Mob.class,new AABB(pos).inflate(3)).isEmpty(),"full base + reserve blocks actual creation");
+                h.assertTrue(CompostSoilSpawning.diagnostics(level,pos).stream().anyMatch(t->t.startsWith("ACTIVE ")&&t.contains("pending=1")),"successful roll retained");
+                for(int i=0;i<40;i++){
+                    data.setGameTime(level.getGameTime()+1);
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(()->true,level));
+                }
+                h.assertTrue(CompostSoilSpawning.diagnostics(level,pos).stream().anyMatch(t->t.startsWith("ACTIVE ")&&t.contains("pending=1")),"pending bounded at one during repeated full cap");
+                created.getLast().discard();data.setGameTime(level.getGameTime()+1);
+                // No new probability roll is due: this must consume the waiting attempt.
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(()->true,level));
+                var spawned=level.getEntitiesOfClass(Mob.class,new AABB(pos).inflate(3));created.addAll(spawned);
+                h.assertTrue(spawned.size()==1,"freed budget used by pending attempt immediately");
+                h.assertTrue(CompostSoilSpawning.diagnostics(level,pos).stream().anyMatch(t->t.startsWith("ACTIVE ")&&t.contains("pending=0")),"success consumed pending");
+                spawned.forEach(Entity::discard);
+                // Refill, create another pending trial, then remove its exact tile.
+                var replacement=EntityType.ZOMBIE.create(level,EntitySpawnReason.COMMAND);
+                replacement.moveTo(pos.getX()+.5,pos.getY()+40,pos.getZ()+.5,0,0);replacement.getPersistentData().putBoolean("GtCompostSpawn",true);
+                level.addFreshEntity(replacement);created.add(replacement);
+                data.setGameTime(level.getGameTime()+20);level.random.setSeed(seed);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.tick.LevelTickEvent.Pre(()->true,level));
+                h.assertTrue(CompostSoilSpawning.diagnostics(level,pos).stream().anyMatch(t->t.startsWith("ACTIVE ")&&t.contains("pending=1")),"second pending exists before removal");
+                level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+                h.assertTrue(CompostSoilSpawning.diagnostics(level,pos).stream().noneMatch(t->t.contains("pending=1")),"removing tile cancels its pending attempt");
+                h.succeed();
+            }finally{
+                created.forEach(Entity::discard);p.discard();level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+                data.setGameTime(originalTime);level.setDayTime(originalDay);level.updateSkyBrightness();
+                spawning.set(originalSpawning,level.getServer());
+                for(var c:forced)level.setChunkForced(c.x,c.z,false);
+            }
+        });
+    }
+    @GameTest(template="radiation_empty")
     public static void compostConversionAndIndex(GameTestHelper h){
         var level=h.getLevel();var p=player(h);var pos=h.absolutePos(new BlockPos(1,2,1));p.moveTo(Vec3.atCenterOf(pos));
         Block[] from={Blocks.GRASS_BLOCK,Blocks.MYCELIUM,ModBlocks.METAL_BLOCKS.get("uranium_block").get(),Blocks.SCULK_CATALYST};
