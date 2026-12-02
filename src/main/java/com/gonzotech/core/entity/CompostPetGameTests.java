@@ -96,6 +96,22 @@ public final class CompostPetGameTests {
         level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);level.setBlock(pos.above(),Blocks.AIR.defaultBlockState(),3);h.succeed();
     }
     @GameTest(template="radiation_empty")
+    public static void allSoilsAllowPlayerNearby(GameTestHelper h){
+        var level=h.getLevel();var p=player(h);var pos=h.absolutePos(new BlockPos(1,205,1));
+        p.moveTo(pos.getX()+2.5,pos.getY()+1,pos.getZ()+.5,0,0);level.addNewPlayer(p);
+        Block[] soils={ModBlocks.CUTE_SOIL.get(),ModBlocks.VICIOUS_SOIL.get(),ModBlocks.ACTIVE_SOIL.get(),ModBlocks.ABSOLUTE_TERRITORY.get()};
+        EntityType<?>[] mobs={EntityType.COW,EntityType.ZOMBIE,EntityType.ZOMBIE,EntityType.COD};
+        for(int i=0;i<soils.length;i++){
+            level.setBlock(pos,soils[i].defaultBlockState(),3);
+            level.setBlock(pos.above(),Blocks.AIR.defaultBlockState(),3);level.setBlock(pos.above(2),Blocks.AIR.defaultBlockState(),3);
+            h.assertTrue(!CompostSoilSpawning.occupied(level,pos),"player two blocks away is not an occupancy mob");
+            h.assertTrue(CompostSoilSpawning.spawnOnTile(level,pos,mobs[i]),"soil permits spawn two blocks from player");
+            var spawned=level.getEntitiesOfClass(Mob.class,new AABB(pos).inflate(2));
+            h.assertTrue(spawned.size()==1,"one mob actually spawned");spawned.forEach(Entity::discard);
+        }
+        p.discard();level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);h.succeed();
+    }
+    @GameTest(template="radiation_empty")
     public static void petPlacementFeedingAndSave(GameTestHelper h){
         var level=h.getLevel();var p=player(h);var pos=h.absolutePos(new BlockPos(1,210,1));p.moveTo(Vec3.atCenterOf(pos));
         p.moveTo(pos.getX()+2.5,pos.getY()+1,pos.getZ()+.5,0,0);

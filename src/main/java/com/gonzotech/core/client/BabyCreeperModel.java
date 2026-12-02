@@ -1,5 +1,7 @@
 package com.gonzotech.core.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -95,10 +97,10 @@ public final class BabyCreeperModel extends EntityModel<CreeperRenderState> {
     /** Source coordinates: X/Y up, centred on (8,0,8). Entity coordinates: X/Y flipped, ground Y=24. */
     private static ModelPart part(float[] from, float[] to, float[] pivot, float[][] faceUvs) {
         float px = 8 - pivot[0], py = 24 - pivot[1], pz = pivot[2] - 8;
-        var cube = new ModelPart.Cube(0, 0,
+        var cube = new FaceUvCube(
                 pivot[0] - to[0], pivot[1] - to[1], from[2] - pivot[2],
                 to[0] - from[0], to[1] - from[1], to[2] - from[2],
-                0, 0, 0, false, 32, 32, EnumSet.allOf(Direction.class));
+                32, 32);
         // Same vertex order and face-UV orientation as vanilla FaceBakery, including reversed UV ranges.
         float[] bounds = new float[6];
         bounds[Direction.WEST.get3DDataValue()] = from[0];
@@ -126,4 +128,26 @@ public final class BabyCreeperModel extends EntityModel<CreeperRenderState> {
         result.loadPose(pose);
         return result;
     }
+
+    /** Sodium caches constructor box UVs in Cube.compile; author face UVs need their own dispatch. */
+    private static final class FaceUvCube extends ModelPart.Cube {
+        FaceUvCube(float x, float y, float z, float dx, float dy, float dz, float width, float height) {
+            super(0, 0, x, y, z, dx, dy, dz, 0, 0, 0, false, width, height, EnumSet.allOf(Direction.class));
+        }
+
+        @Override public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+            // Deliberately do not call super.compile: that path can use a stale third-party box-UV cache.
+            var normal = new Vector3f();
+            var position = new Vector3f();
+            for (ModelPart.Polygon polygon : polygons) {
+                pose.transformNormal(polygon.normal(), normal);
+                for (ModelPart.Vertex vertex : polygon.vertices()) {
+                    pose.pose().transformPosition(vertex.pos().x / 16F, vertex.pos().y / 16F, vertex.pos().z / 16F, position);
+                    buffer.addVertex(position.x, position.y, position.z, color, vertex.u(), vertex.v(),
+                            overlay, light, normal.x, normal.y, normal.z);
+                }
+            }
+        }
+    }
+
 }
