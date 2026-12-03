@@ -1065,3 +1065,13 @@ soilChanceCommand выполняет зарегистрированные ком
 
 
 Итог 0.3.350: `build runRadiationTest --offline` PASS, **67/67 required GameTest PASS**, включая реальный dispatcher команды и прежний полный путь всех почв; лог build/soil350-final.log. docs_structure_test.py PASS (233 snapshots/75 originals/4173 source items), doc_links.py PASS (2233 ссылки/0 битых), git diff --check PASS; прежний Windows-адаптер путей/EOL, проверки не ослаблены. JAR build/libs/gonzotech-0.3.350.jar, SHA-256 `8f5ad372bb60ae613cb1a9b3ba1ae50cab4c67afa29e28f871c00aba1e330365`. Подбор значения и игровая приёмка всех почв остаются открытыми; нынешние 100% и частоты не заменены новым постоянным балансом.
+
+
+<a id="soil351"></a>
+## SOIL346 / 0.3.351 — постоянные значения и исключения
+
+soilChanceCommand проверяет точные штатные 8200/14000/31000/44000 после reset, выборочный reset ABSOLUTE=44000 и эквивалентность default probability явному выбранному значению (без двойного множителя). Прежняя шкала setchance проверяется относительно 100. soilPlacementAndOccupation проверяет новые IRON_GOLEM/GIANT/ALT вместе с пятью прежними исключениями, WARDEN/SNOW_GOLEM остаются разрешены. Полный scheduler/бюджетные и остальные нативные тесты сохранены. Сборка и проверки выполняются; итог ниже.
+
+Итог 0.3.351: `build runRadiationTest --offline` PASS, **67/67 required GameTest PASS**, лог build/soil351-final.log. docs_structure_test.py PASS (233 снимка/75 оригиналов/4173 source items). Первый doc_links.py застал незавершённое обновление AUDIT и показал отсутствовавший тогда soil351; после завершения документов проверка повторена. JAR build/libs/gonzotech-0.3.351.jar, SHA-256 `27520c1371015ab6475602ca27c52aa6d36ddbee9b701590195d02bafa766f17`. Авторский выбор баланса закреплён; повторная клиентская приёмка патча не подменяется нативными тестами.
+
+Финальная документационная проверка 0.3.351: doc_links.py PASS, 2236 ссылок, 0 битых; git diff --check PASS. Прежний Windows-адаптер путей/EOL, проверки не ослаблены.

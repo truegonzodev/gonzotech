@@ -1,8 +1,16 @@
 package com.gonzotech.core.entity;
 import com.gonzotech.core.block.CompostSoilBlock.Kind;
-/** Expected successful trials/day before occupied-area, mob cap and placement rejection. */
+/** Reference intensity at setchance=100; probability applies the selected per-kind tuning once. */
 public final class CompostSoilRates {
     private CompostSoilRates(){}
+    public static int defaultChancePercent(Kind kind){
+        return switch(kind){
+            case CUTE -> 8200;
+            case VICIOUS -> 14000;
+            case ACTIVE -> 31000;
+            case ABSOLUTE -> 44000;
+        };
+    }
     public static double perDay(Kind kind,int count){
         if(count<=0)return 0;
         double saturation=1-Math.exp(-(count-1)/100.0);
@@ -20,7 +28,7 @@ public final class CompostSoilRates {
         return probability(kind,count,count,elapsedTicks,day);
     }
     public static double probability(Kind kind,int localCount,int neighborhoodCount,long elapsedTicks,boolean day){
-        return probability(kind,localCount,neighborhoodCount,elapsedTicks,day,100);
+        return probability(kind,localCount,neighborhoodCount,elapsedTicks,day,defaultChancePercent(kind));
     }
     public static double probability(Kind kind,int localCount,int neighborhoodCount,long elapsedTicks,boolean day,int chancePercent){
         if(chancePercent<1 || chancePercent>100000)throw new IllegalArgumentException("chancePercent must be 1..100000");

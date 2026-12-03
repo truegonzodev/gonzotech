@@ -140,7 +140,8 @@ public final class CompostSoilSpawning {
     }
     public static boolean excluded(EntityType<?> type){
         return type==EntityType.WITHER || type==EntityType.ENDER_DRAGON || type==EntityType.GHAST
-                || type==EntityType.RAVAGER || type==ModEntities.OG_CREEPER.get();
+                || type==EntityType.RAVAGER || type==ModEntities.OG_CREEPER.get()
+                || type==EntityType.IRON_GOLEM || type==EntityType.GIANT || type==ModEntities.ALT.get();
     }
     private static EntityType<?> choose(ServerLevel level,Kind kind){
         var list=kind==Kind.CUTE?ANIMALS:HOSTILES;
@@ -229,33 +230,37 @@ public final class CompostSoilSpawning {
                 .executes(ctx->report(ctx.getSource(),net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx,"pos"))));
         var value=net.minecraft.commands.Commands.argument("value",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,100000))
             .executes(ctx->tune(ctx.getSource(),null,com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"value")));
-        var reset=net.minecraft.commands.Commands.literal("resetchance").executes(ctx->tune(ctx.getSource(),null,100));
+        var reset=net.minecraft.commands.Commands.literal("resetchance").executes(ctx->tune(ctx.getSource(),null,0));
         for(var kind:Kind.values()){
             String name=kind.name().toLowerCase(Locale.ROOT);
             value.then(net.minecraft.commands.Commands.literal(name).executes(ctx->tune(ctx.getSource(),kind,
                 com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"value"))));
-            reset.then(net.minecraft.commands.Commands.literal(name).executes(ctx->tune(ctx.getSource(),kind,100)));
+            reset.then(net.minecraft.commands.Commands.literal(name).executes(ctx->tune(ctx.getSource(),kind,0)));
         }
         root.then(net.minecraft.commands.Commands.literal("setchance").then(value)).then(reset);
         event.getDispatcher().register(net.minecraft.commands.Commands.literal("gonzotech")
             .then(net.minecraft.commands.Commands.literal("debug").then(root)));
     }
     static int chancePercent(ServerLevel level,Kind kind){
-        var settings=CHANCE_PERCENT.get(level);return settings==null?100:settings.getOrDefault(kind,100);
+        var settings=CHANCE_PERCENT.get(level);int fallback=CompostSoilRates.defaultChancePercent(kind);
+        return settings==null?fallback:settings.getOrDefault(kind,fallback);
     }
     private static int tune(net.minecraft.commands.CommandSourceStack source,Kind selected,int value){
         var level=source.getLevel();var settings=CHANCE_PERCENT.computeIfAbsent(level,l->new EnumMap<>(Kind.class));
         var index=WORLDS.get(level);
         for(var kind:Kind.values())if(selected==null || selected==kind){
-            if(value==100)settings.remove(kind);else settings.put(kind,value);
+            // Zero is internal reset only; the public setchance argument remains 1..100000.
+            if(value==0 || value==CompostSoilRates.defaultChancePercent(kind))settings.remove(kind);else settings.put(kind,value);
             if(index!=null){
                 index.stats.put(kind,new Stats());
                 for(var sector:index.sectors.values())sector.pending.remove(kind);
             }
         }
         if(settings.isEmpty())CHANCE_PERCENT.remove(level);
-        String message="SOIL "+level.dimension().location()+" "+(selected==null?"all":selected.name())+" setchance="+value
-            +" (x"+String.format(Locale.ROOT,"%.2f",value/100.0)+"); 100 = базовая частота. Настройка до перезапуска; счётчики и ожидания выбранных почв сброшены.";
+        StringBuilder values=new StringBuilder();
+        for(var kind:Kind.values())if(selected==null || selected==kind)values.append(' ').append(kind).append('=').append(chancePercent(level,kind));
+        String message="SOIL "+level.dimension().location()+" "+(value==0?"resetchance (defaults)":"setchance="+value)+values
+            +"; шкала относительно исходной частоты 0.3.350. Переопределения до перезапуска; счётчики и ожидания выбранных почв сброшены.";
         source.sendSuccess(()->net.minecraft.network.chat.Component.literal(message),false);
         com.mojang.logging.LogUtils.getLogger().info("[GT-SOIL] {}",message);
         return 1;
@@ -286,7 +291,7 @@ public final class CompostSoilSpawning {
                 .append((long)cat.getMaxInstancesPerChunk()*chunks/289);
         caps.append("; soilOverflow=").append(reserveUsed(census.counts,census.soilCounts,chunks)).append("/14");
         lines.add(caps.toString());
-        StringBuilder tuning=new StringBuilder("chancePercent (100=base):");
+        StringBuilder tuning=new StringBuilder("chancePercent (100=reference 0.3.350):");
         for(var kind:Kind.values())tuning.append(' ').append(kind).append('=').append(chancePercent(level,kind));
         lines.add(tuning.toString());
         if(index!=null)for(var kind:Kind.values()){

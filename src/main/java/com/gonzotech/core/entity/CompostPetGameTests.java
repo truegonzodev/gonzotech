@@ -77,9 +77,9 @@ public final class CompostPetGameTests {
             catch(com.mojang.brigadier.exceptions.CommandSyntaxException expected){denied=true;}
             h.assertTrue(denied && CompostSoilSpawning.chancePercent(level,Kind.CUTE)==249,"non-operator cannot change tuning");
             dispatcher.execute(command+"resetchance absolute",source);
-            h.assertTrue(CompostSoilSpawning.chancePercent(level,Kind.ABSOLUTE)==100
+            h.assertTrue(CompostSoilSpawning.chancePercent(level,Kind.ABSOLUTE)==44000
                 && CompostSoilSpawning.chancePercent(level,Kind.CUTE)==249,"targeted reset");
-            double base=CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true);
+            double base=CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true,100);
             double tuned=CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true,249);
             h.assertTrue(Math.abs(tuned-(-Math.expm1(Math.log1p(-base)*2.49)))<1e-12,"249 scales intensity exactly 2.49 times");
             h.assertTrue(CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true,1)<base,"1 is one percent of baseline intensity");
@@ -87,7 +87,13 @@ public final class CompostPetGameTests {
             h.assertTrue(Double.isFinite(max) && max<=1 && max>=0,"high value remains a valid probability");
             h.assertTrue(CompostSoilRates.probability(Kind.CUTE,625,625,1200,false,100000)==0,"debug intensity does not bypass night rule");
         }finally{dispatcher.execute(command+"resetchance",source);}
-        for(var kind:Kind.values())h.assertTrue(CompostSoilSpawning.chancePercent(level,kind)==100,"all settings restored");
+        int[] defaults={8200,14000,31000,44000};
+        for(var kind:Kind.values()){
+            int expected=defaults[kind.ordinal()];
+            h.assertTrue(CompostSoilSpawning.chancePercent(level,kind)==expected,"author-selected default restored");
+            h.assertTrue(CompostSoilRates.probability(kind,625,625,20,true)
+                ==CompostSoilRates.probability(kind,625,625,20,true,expected),"default intensity applied once, same as selected debug value");
+        }
         h.succeed();
     }
     @GameTest(template="radiation_empty")
@@ -223,9 +229,12 @@ public final class CompostPetGameTests {
         mobs.getFirst().discard();
         level.setBlock(pos.above(),Blocks.STONE.defaultBlockState(),3);
         h.assertTrue(!CompostSoilSpawning.spawnOnTile(level,pos,EntityType.COW),"collision rejected");
-        for(var type:List.of(EntityType.WITHER,EntityType.ENDER_DRAGON,EntityType.GHAST,EntityType.RAVAGER,ModEntities.OG_CREEPER.get()))
+        for(var type:List.of(EntityType.WITHER,EntityType.ENDER_DRAGON,EntityType.GHAST,EntityType.RAVAGER,ModEntities.OG_CREEPER.get(),
+                EntityType.IRON_GOLEM,EntityType.GIANT,ModEntities.ALT.get())){
             h.assertTrue(CompostSoilSpawning.excluded(type),"forbidden type excluded");
-        h.assertTrue(!CompostSoilSpawning.excluded(ModEntities.ALT.get()) && !CompostSoilSpawning.excluded(EntityType.WARDEN),"latest explicit list respected");
+            h.assertTrue(!CompostSoilSpawning.spawnOnTile(level,pos,type),"forbidden type cannot enter through placement either");
+        }
+        h.assertTrue(!CompostSoilSpawning.excluded(EntityType.WARDEN) && !CompostSoilSpawning.excluded(EntityType.SNOW_GOLEM),"unrequested types remain allowed");
         level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);level.setBlock(pos.above(),Blocks.AIR.defaultBlockState(),3);h.succeed();
     }
     @GameTest(template="radiation_empty")
