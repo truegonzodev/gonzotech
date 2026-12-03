@@ -1054,3 +1054,14 @@ validate.py через прежний Windows-adapter: 3319 JSON, RU/EN 1427/142
 
 
 Итог проверки 0.3.349: compileJava и build PASS; runRadiationTest — **66/66 required PASS**, включая оба новых теста. Первый прогон остановился на выключенном по умолчанию doMobSpawning в GameTest-мире; fixture теперь явно включает правило на время изолированного теста и восстанавливает исходное значение в finally. Runtime-проверка gamerule не обходится. Логи: build/soil349-tests.log (первый FAIL fixture), build/soil349-tests2.log (PASS), build/soil349-build.log (PASS). docs_structure_test.py — PASS (233 снимка/75 оригиналов/4173 source items), doc_links.py — 2233 ссылки, 0 битых; git diff --check PASS. Применён прежний Windows-адаптер путей/EOL без ослабления проверок. JAR build/libs/gonzotech-0.3.349.jar, SHA-256 `9c1c5fff716b49b9dc22a9a8378049235ca1dff3e11c771a7dba9f5b3161bbdc`. Игровая приёмка автора, длительная статистика поля и нагрузочный профиль с модпаком остаются открытыми.
+
+
+<a id="soil350"></a>
+## SOIL346 / 0.3.350 — настройка интенсивности и анализ прогона
+
+Последний авторский лог 03.12.2026 15:30:25: активная SPAWNED=9/OCCUPIED=10, порочная SPAWNED=1; няшная rolls=596/won=0, абсолютная rolls=5072/won=0. Это реальные серверные счётчики прогона, не игровая приёмка всех почв. Новая expectedWins показывает математическое ожидание выигравших бросков, а не готовых сущностей.
+
+soilChanceCommand выполняет зарегистрированные команды через серверный dispatcher: 249 для всех, 100000 только absolute, выборочный/общий reset; отвергает 0/100001/−1/дробь/неизвестный вид и изменение без прав 2. Проверяет масштаб интенсивности ×2,49, снижение до 1%, конечность/границы вероятности и сохранение дневного правила CUTE. Остальные нативные тесты полного scheduler/резерва сохранены. Сборка/прогон выполняются; итог ниже.
+
+
+Итог 0.3.350: `build runRadiationTest --offline` PASS, **67/67 required GameTest PASS**, включая реальный dispatcher команды и прежний полный путь всех почв; лог build/soil350-final.log. docs_structure_test.py PASS (233 snapshots/75 originals/4173 source items), doc_links.py PASS (2233 ссылки/0 битых), git diff --check PASS; прежний Windows-адаптер путей/EOL, проверки не ослаблены. JAR build/libs/gonzotech-0.3.350.jar, SHA-256 `8f5ad372bb60ae613cb1a9b3ba1ae50cab4c67afa29e28f871c00aba1e330365`. Подбор значения и игровая приёмка всех почв остаются открытыми; нынешние 100% и частоты не заменены новым постоянным балансом.

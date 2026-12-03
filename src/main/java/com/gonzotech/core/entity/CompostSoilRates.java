@@ -20,8 +20,13 @@ public final class CompostSoilRates {
         return probability(kind,count,count,elapsedTicks,day);
     }
     public static double probability(Kind kind,int localCount,int neighborhoodCount,long elapsedTicks,boolean day){
+        return probability(kind,localCount,neighborhoodCount,elapsedTicks,day,100);
+    }
+    public static double probability(Kind kind,int localCount,int neighborhoodCount,long elapsedTicks,boolean day,int chancePercent){
+        if(chancePercent<1 || chancePercent>100000)throw new IllegalArgumentException("chancePercent must be 1..100000");
         if(kind==Kind.CUTE && !day)return 0;
         // Cute soil only gets half the day, while the table expresses full-day throughput.
-        return -Math.expm1(-sharedRate(kind,localCount,neighborhoodCount)*elapsedTicks/24000.0*(kind==Kind.CUTE?2:1));
+        // Scale intensity before conversion to probability: no probability > 1 at high debug values.
+        return -Math.expm1(-sharedRate(kind,localCount,neighborhoodCount)*elapsedTicks/24000.0*(kind==Kind.CUTE?2:1)*(chancePercent/100.0));
     }
 }

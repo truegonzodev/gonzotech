@@ -26,6 +26,7 @@ import java.util.*;
 public final class CompostSoilSpawning {
     private CompostSoilSpawning(){}
     private static final Map<ServerLevel,Index> WORLDS=new IdentityHashMap<>();
+    private static final Map<ServerLevel,EnumMap<Kind,Integer>> CHANCE_PERCENT=new IdentityHashMap<>();
     private static final List<EntityType<?>> ANIMALS=List.of(EntityType.SHEEP,EntityType.COW,EntityType.PIG,EntityType.CHICKEN,EntityType.RABBIT);
     private static final List<EntityType<?>> HOSTILES=List.of(EntityType.ZOMBIE,EntityType.SKELETON,EntityType.CREEPER,EntityType.SPIDER,EntityType.WITCH);
     private static List<EntityType<?>> allTypes;
@@ -45,6 +46,7 @@ public final class CompostSoilSpawning {
     enum Outcome { SPAWNED, INACTIVE_CHUNK, STALE_TILE, UNTRACKED, OCCUPIED, CAP, PLACEMENT, PEACEFUL }
     private static final class Stats {
         long rolls, won, retries;
+        double expectedWins;
         final long[] outcomes=new long[Outcome.values().length];
     }
     private static final class Index {
@@ -91,8 +93,8 @@ public final class CompostSoilSpawning {
         var tiles=index.chunks.get(event.getChunk().getPos().toLong());if(tiles==null)return;
         for(long pos:tiles.toLongArray())remove(level,BlockPos.of(pos));
     }
-    @SubscribeEvent public static void unloaded(LevelEvent.Unload event){WORLDS.remove(event.getLevel());}
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event){WORLDS.clear();allTypes=null;}
+    @SubscribeEvent public static void unloaded(LevelEvent.Unload event){WORLDS.remove(event.getLevel());CHANCE_PERCENT.remove(event.getLevel());}
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event){WORLDS.clear();CHANCE_PERCENT.clear();allTypes=null;}
     @SubscribeEvent public static void tick(LevelTickEvent.Pre event){
         if(!(event.getLevel() instanceof ServerLevel level))return;
         if(!level.tickRateManager().runsNormally())return;
@@ -125,8 +127,9 @@ public final class CompostSoilSpawning {
                     var nearby=index.sectors.get(BlockPos.asLong(origin.getX()+dx,origin.getY(),origin.getZ()+dz));
                     if(nearby!=null)neighbors+=nearby.tiles.get(kind).size();
                 }
-                index.stats.get(kind).rolls++;
-                if(level.random.nextDouble()>=CompostSoilRates.probability(kind,set.size(),neighbors,elapsed,level.isDay()))continue;
+                double chance=CompostSoilRates.probability(kind,set.size(),neighbors,elapsed,level.isDay(),chancePercent(level,kind));
+                index.stats.get(kind).rolls++;index.stats.get(kind).expectedWins+=chance;
+                if(level.random.nextDouble()>=chance)continue;
                 long[] positions=set.toLongArray();BlockPos pos=BlockPos.of(positions[level.random.nextInt(positions.length)]);
                 var stats=index.stats.get(kind);stats.won++;
                 var outcome=attempt(level,index,pos,kind);
@@ -224,8 +227,38 @@ public final class CompostSoilSpawning {
             .executes(ctx->report(ctx.getSource(),BlockPos.containing(ctx.getSource().getPosition()).below()))
             .then(net.minecraft.commands.Commands.argument("pos",net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                 .executes(ctx->report(ctx.getSource(),net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx,"pos"))));
+        var value=net.minecraft.commands.Commands.argument("value",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,100000))
+            .executes(ctx->tune(ctx.getSource(),null,com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"value")));
+        var reset=net.minecraft.commands.Commands.literal("resetchance").executes(ctx->tune(ctx.getSource(),null,100));
+        for(var kind:Kind.values()){
+            String name=kind.name().toLowerCase(Locale.ROOT);
+            value.then(net.minecraft.commands.Commands.literal(name).executes(ctx->tune(ctx.getSource(),kind,
+                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx,"value"))));
+            reset.then(net.minecraft.commands.Commands.literal(name).executes(ctx->tune(ctx.getSource(),kind,100)));
+        }
+        root.then(net.minecraft.commands.Commands.literal("setchance").then(value)).then(reset);
         event.getDispatcher().register(net.minecraft.commands.Commands.literal("gonzotech")
             .then(net.minecraft.commands.Commands.literal("debug").then(root)));
+    }
+    static int chancePercent(ServerLevel level,Kind kind){
+        var settings=CHANCE_PERCENT.get(level);return settings==null?100:settings.getOrDefault(kind,100);
+    }
+    private static int tune(net.minecraft.commands.CommandSourceStack source,Kind selected,int value){
+        var level=source.getLevel();var settings=CHANCE_PERCENT.computeIfAbsent(level,l->new EnumMap<>(Kind.class));
+        var index=WORLDS.get(level);
+        for(var kind:Kind.values())if(selected==null || selected==kind){
+            if(value==100)settings.remove(kind);else settings.put(kind,value);
+            if(index!=null){
+                index.stats.put(kind,new Stats());
+                for(var sector:index.sectors.values())sector.pending.remove(kind);
+            }
+        }
+        if(settings.isEmpty())CHANCE_PERCENT.remove(level);
+        String message="SOIL "+level.dimension().location()+" "+(selected==null?"all":selected.name())+" setchance="+value
+            +" (x"+String.format(Locale.ROOT,"%.2f",value/100.0)+"); 100 = базовая частота. Настройка до перезапуска; счётчики и ожидания выбранных почв сброшены.";
+        source.sendSuccess(()->net.minecraft.network.chat.Component.literal(message),false);
+        com.mojang.logging.LogUtils.getLogger().info("[GT-SOIL] {}",message);
+        return 1;
     }
     private static int report(net.minecraft.commands.CommandSourceStack source,BlockPos pos){
         for(String line:diagnostics(source.getLevel(),pos)){
@@ -253,9 +286,13 @@ public final class CompostSoilSpawning {
                 .append((long)cat.getMaxInstancesPerChunk()*chunks/289);
         caps.append("; soilOverflow=").append(reserveUsed(census.counts,census.soilCounts,chunks)).append("/14");
         lines.add(caps.toString());
+        StringBuilder tuning=new StringBuilder("chancePercent (100=base):");
+        for(var kind:Kind.values())tuning.append(' ').append(kind).append('=').append(chancePercent(level,kind));
+        lines.add(tuning.toString());
         if(index!=null)for(var kind:Kind.values()){
             var st=index.stats.get(kind);long pending=index.sectors.values().stream().filter(sec->sec.pending.containsKey(kind)).count();
-            StringBuilder row=new StringBuilder(kind+" rolls="+st.rolls+" won="+st.won+" retries="+st.retries+" pending="+pending);
+            StringBuilder row=new StringBuilder(kind+" rolls="+st.rolls+" expectedWins="+String.format(Locale.ROOT,"%.3f",st.expectedWins)
+                +" won="+st.won+" retries="+st.retries+" pending="+pending);
             for(var outcome:Outcome.values())row.append(' ').append(outcome).append('=').append(st.outcomes[outcome.ordinal()]);
             lines.add(row.toString());
         }

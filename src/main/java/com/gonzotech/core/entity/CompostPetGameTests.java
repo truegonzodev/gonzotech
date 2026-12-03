@@ -57,6 +57,40 @@ public final class CompostPetGameTests {
         h.succeed();
     }
     @GameTest(template="radiation_empty")
+    public static void soilChanceCommand(GameTestHelper h) throws Exception {
+        var level=h.getLevel();var dispatcher=level.getServer().getCommands().getDispatcher();
+        var source=level.getServer().createCommandSourceStack().withLevel(level).withPermission(2);
+        String command="gonzotech debug soil ";
+        try{
+            dispatcher.execute(command+"setchance 249",source);
+            for(var kind:Kind.values())h.assertTrue(CompostSoilSpawning.chancePercent(level,kind)==249,"all kinds updated by real command");
+            dispatcher.execute(command+"setchance 100000 absolute",source);
+            h.assertTrue(CompostSoilSpawning.chancePercent(level,Kind.ABSOLUTE)==100000
+                && CompostSoilSpawning.chancePercent(level,Kind.CUTE)==249,"kind-specific override leaves others alone");
+            for(String invalid:List.of("setchance 0","setchance 100001","setchance -1","setchance 1.5","setchance 200 unknown")){
+                boolean rejected=false;
+                try{dispatcher.execute(command+invalid,source);}catch(com.mojang.brigadier.exceptions.CommandSyntaxException expected){rejected=true;}
+                h.assertTrue(rejected,"invalid input rejected: "+invalid);
+            }
+            boolean denied=false;
+            try{dispatcher.execute(command+"setchance 1",source.withPermission(0));}
+            catch(com.mojang.brigadier.exceptions.CommandSyntaxException expected){denied=true;}
+            h.assertTrue(denied && CompostSoilSpawning.chancePercent(level,Kind.CUTE)==249,"non-operator cannot change tuning");
+            dispatcher.execute(command+"resetchance absolute",source);
+            h.assertTrue(CompostSoilSpawning.chancePercent(level,Kind.ABSOLUTE)==100
+                && CompostSoilSpawning.chancePercent(level,Kind.CUTE)==249,"targeted reset");
+            double base=CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true);
+            double tuned=CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true,249);
+            h.assertTrue(Math.abs(tuned-(-Math.expm1(Math.log1p(-base)*2.49)))<1e-12,"249 scales intensity exactly 2.49 times");
+            h.assertTrue(CompostSoilRates.probability(Kind.ACTIVE,625,625,20,true,1)<base,"1 is one percent of baseline intensity");
+            double max=CompostSoilRates.probability(Kind.ACTIVE,1000000,1000000,1200,true,100000);
+            h.assertTrue(Double.isFinite(max) && max<=1 && max>=0,"high value remains a valid probability");
+            h.assertTrue(CompostSoilRates.probability(Kind.CUTE,625,625,1200,false,100000)==0,"debug intensity does not bypass night rule");
+        }finally{dispatcher.execute(command+"resetchance",source);}
+        for(var kind:Kind.values())h.assertTrue(CompostSoilSpawning.chancePercent(level,kind)==100,"all settings restored");
+        h.succeed();
+    }
+    @GameTest(template="radiation_empty")
     public static void soilSharedReserve(GameTestHelper h){
         var counts=new EnumMap<MobCategory,Integer>(MobCategory.class);
         var soils=new EnumMap<MobCategory,Integer>(MobCategory.class);
