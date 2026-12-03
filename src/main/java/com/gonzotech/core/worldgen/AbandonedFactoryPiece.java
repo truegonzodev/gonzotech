@@ -43,8 +43,9 @@ public final class AbandonedFactoryPiece extends StructurePiece {
     }
     public AbandonedFactoryPiece(CompoundTag tag) {
         super(ModStructures.FACTORY_PIECE.get(), tag);
-        if (tag.getInt("FactoryVersion") != 1) throw new IllegalArgumentException("Unsupported factory plan version");
-        plan = new FactoryPlan(tag.getLong("FactorySeed"));
+        int version = tag.getInt("FactoryVersion");
+        if (version < 1 || version > 2) throw new IllegalArgumentException("Unsupported factory plan version");
+        plan = new FactoryPlan(tag.getLong("FactorySeed"), version);
         originX = tag.getInt("OriginX"); baseY = tag.getInt("BaseY"); originZ = tag.getInt("OriginZ");
         setOrientation(null);
         ground = tag.getIntArray("Ground");
@@ -58,7 +59,7 @@ public final class AbandonedFactoryPiece extends StructurePiece {
         return new BoundingBox(cx - p.margin, y - 8, cz - p.margin, cx + p.margin, y + p.height + 8, cz + p.margin);
     }
     @Override protected synchronized void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        tag.putInt("FactoryVersion", 1); tag.putLong("FactorySeed", plan.seed);
+        tag.putInt("FactoryVersion", plan.version); tag.putLong("FactorySeed", plan.seed);
         tag.putInt("OriginX", originX); tag.putInt("BaseY", baseY); tag.putInt("OriginZ", originZ);
         tag.putIntArray("Ground", ground); tag.putInt("ResidentsHandled", residentsHandled);
         tag.putLongArray("CompletedChunks", completedChunks.stream().mapToLong(Long::longValue).sorted().toArray());
@@ -106,13 +107,17 @@ public final class AbandonedFactoryPiece extends StructurePiece {
                 }
             } else if (plan.radius(x, z) <= plan.coreRadius + 3
                 && !(plan.inside(x, z) && plan.residents.contains(plan.index(x, z)))) {
-                // Sparse furniture in the inner two rings; containers intentionally empty in this draft.
+                // Sparse furniture in the inner two rings; never refill existing containers.
                 double roll = plan.unit(30, x, z);
                 if (roll < .028 && level.getBlockState(surface.above()).canBeReplaced()
                     && level.getBlockState(surface).isFaceSturdy(level, surface, Direction.UP)) {
                     Block block = furniture((int)(plan.unit(31, x, z) * 100));
+                    if (plan.version >= 2) block = furnitureV2(block, plan, x, z);
                     clearVegetation(level, clip, surface.above());
                     put(level, clip, surface.above(), block.defaultBlockState());
+                    if (plan.version >= 2 && (block == Blocks.CHEST || block == ModMachines.THIRD_LEAD_CHEST.get()))
+                        FactoryLoot.assign(level, surface.above(), block == Blocks.CHEST ? FactoryLoot.CHEST : FactoryLoot.LEAD,
+                            Double.doubleToLongBits(plan.unit(32, x, z)) ^ plan.seed);
                 }
             }
         }
@@ -143,8 +148,21 @@ public final class AbandonedFactoryPiece extends StructurePiece {
         if (!clip.isInside(pos) || !boundingBox.isInside(pos) || level.getBlockState(pos).hasBlockEntity()
             || level.getBlockState(pos).is(Blocks.BEDROCK)) return;
         level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-        if (state.is(BlockTags.WALLS) || state.is(BlockTags.STAIRS) || state.is(Blocks.IRON_BARS))
-            level.getChunk(pos).markPosForPostprocessing(pos);
+        if (state.is(BlockTags.WALLS) || state.is(BlockTags.STAIRS) || state.is(Blocks.IRON_BARS)) {
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                // Full chunks cannot accept worldgen postprocessing markers.
+                refreshShape(server, pos);
+                for (Direction direction : Direction.Plane.HORIZONTAL) refreshShape(server, pos.relative(direction));
+            } else level.getChunk(pos).markPosForPostprocessing(pos);
+        }
+    }
+    private static void refreshShape(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return;
+        for (Direction direction : Direction.values()) if (!level.hasChunkAt(pos.relative(direction))) return;
+        BlockState old = level.getBlockState(pos);
+        if (!(old.is(BlockTags.WALLS) || old.is(BlockTags.STAIRS) || old.is(Blocks.IRON_BARS))) return;
+        BlockState next = Block.updateFromNeighbourShapes(old, level, pos);
+        if (old != next) level.setBlock(pos, next, Block.UPDATE_CLIENTS);
     }
     private void clearVegetation(WorldGenLevel level, BoundingBox clip, BlockPos start) {
         for (int y = 0; y < 3; y++) {
@@ -157,7 +175,14 @@ public final class AbandonedFactoryPiece extends StructurePiece {
         }
     }
     static BlockState floorState(FactoryPlan p, int x, int z, int layer) {
-        int roll = (int)(p.unit(11 + layer, x, z) * 100);
+        int roll = (int)(p.floorRoll(x, z, layer) * 100);
+        if (p.version >= 2) {
+            // Low-noise islands: podzol -> timber -> masonry -> concrete; plastic occupies the remainder.
+            Block block = roll < 11 ? Blocks.PODZOL : roll < 26 ? Blocks.SPRUCE_PLANKS : roll < 49 ?
+                (p.brick ? (p.unit(14,x,z)<.7 ? Blocks.BRICKS : Blocks.TERRACOTTA) : Blocks.COBBLESTONE)
+                : roll < 65 ? ModBlocks.INDUSTRIAL_CONCRETE.get() : ModBlocks.PLASTIC_WASTE.get();
+            return block.defaultBlockState();
+        }
         Block block = roll < 35 ? ModBlocks.PLASTIC_WASTE.get() : roll < 50 ? Blocks.SPRUCE_PLANKS
             : roll < 61 ? Blocks.PODZOL : roll < 84 ? (p.brick
                 ? (p.unit(14, x, z) < .7 ? Blocks.BRICKS : Blocks.TERRACOTTA) : Blocks.COBBLESTONE)
@@ -202,5 +227,16 @@ public final class AbandonedFactoryPiece extends StructurePiece {
         if (roll < 87) return ModMachines.WIRE_NODE.get();
         if (roll < 90) return ModMachines.FIRST_ELECTRIC_FURNACE.get();
         return roll < 95 ? Blocks.LANTERN : Blocks.TORCH;
+    }
+    private static Block furnitureV2(Block original, FactoryPlan p, int x, int z) {
+        double roll = p.unit(33, x, z);
+        if (roll < .06) return ModBlocks.CHALKBOARD.get();
+        if (roll >= .14) return original;
+        Block[] pipes = {ModMachines.WIRE.get(), ModMachines.HEAT_PIPE.get(), ModMachines.WATER_PIPE.get(),
+            ModMachines.STEAM_PIPE.get(), ModMachines.ITEM_PIPE.get(), ModMachines.WIRE_NODE.get(),
+            ModMachines.HEAT_NODE.get(), ModMachines.WATER_NODE.get(), ModMachines.STEAM_NODE.get(),
+            ModMachines.ITEM_NODE.get(), ModMachines.UNIVERSAL_FLUID_PIPE.get(), ModMachines.UNIVERSAL_FLUID_NODE.get(),
+            ModMachines.UNIVERSAL_NODE.get()};
+        return pipes[(int)(p.unit(34, x, z) * pipes.length)];
     }
 }

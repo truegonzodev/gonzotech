@@ -8,15 +8,23 @@ import net.minecraft.util.RandomSource;
 /** Version-one, bounded procedural geometry. Never reads a world or consumes chunk RNG. */
 final class FactoryPlan {
     final long seed;
+    final int version;
     final int a, b, width, depth, height, burial, rotation, shape;
     final boolean brick;
     final double coreRadius, outerRadius;
     final int margin;
     final List<Integer> residents = new ArrayList<>();
     private final boolean[] footprint, walls, solid;
+    private double[] floorRanks;
+    private int rankSide;
 
     FactoryPlan(long seed) {
+        this(seed, 2);
+    }
+
+    FactoryPlan(long seed, int version) {
         this.seed = seed;
+        this.version = version;
         RandomSource r = RandomSource.create(seed);
         int aa = 5, bb = 4;
         // Rejection sampling favours elongated buildings without removing square ones.
@@ -36,6 +44,7 @@ final class FactoryPlan {
         coreRadius = Math.hypot(width, depth) * .27;
         outerRadius = Math.hypot(width, depth) * .5 + 7;
         margin = (int)Math.ceil(outerRadius);
+        if (version >= 2) buildFloorRanks();
         footprint = new boolean[width * depth];
         walls = new boolean[width * depth];
         solid = new boolean[width * depth * height];
@@ -114,6 +123,30 @@ final class FactoryPlan {
         return 1 - .95 * (distance - coreRadius) / (outerRadius - coreRadius);
     }
     int floorDepth(int x, int z) { return radius(x, z) < coreRadius * .65 ? 2 : 1; }
+    /** Forty percent coherent quantiles, sixty percent grain; both keep the same palette weights. */
+    double floorRoll(int x, int z, int layer) {
+        if (version < 2 || unit(211, x, z) >= .4) return unit(11 + layer, x, z);
+        int ix = x - width / 2 + margin, iz = z - depth / 2 + margin;
+        if (ix < 0 || iz < 0 || ix >= rankSide || iz >= rankSide) return unit(11 + layer, x, z);
+        return floorRanks[iz * rankSide + ix];
+    }
+    private void buildFloorRanks() {
+        rankSide = margin * 2 + 1;
+        floorRanks = new double[rankSide * rankSide];
+        double[] sorted = new double[floorRanks.length];
+        for (int z = 0; z < rankSide; z++) for (int x = 0; x < rankSide; x++) {
+            double fx = (x - margin) / 5.0, fz = (z - margin) / 5.0;
+            int gx = (int)Math.floor(fx), gz = (int)Math.floor(fz);
+            double tx = fx - gx, tz = fz - gz;
+            tx = tx * tx * (3 - 2 * tx); tz = tz * tz * (3 - 2 * tz);
+            double a = unit(210, gx, gz) * (1 - tx) + unit(210, gx + 1, gz) * tx;
+            double b = unit(210, gx, gz + 1) * (1 - tx) + unit(210, gx + 1, gz + 1) * tx;
+            sorted[z * rankSide + x] = floorRanks[z * rankSide + x] = a * (1 - tz) + b * tz;
+        }
+        java.util.Arrays.sort(sorted);
+        for (int i = 0; i < floorRanks.length; i++)
+            floorRanks[i] = (java.util.Arrays.binarySearch(sorted, floorRanks[i]) + .5) / sorted.length;
+    }
     /** Independent random streams keep floor/material/NPC choices stable across chunk order. */
     double unit(int stream, int x, int z) {
         long n = seed ^ ((long)x * 0x9E3779B97F4A7C15L) ^ ((long)z * 0xC2B2AE3D27D4EB4FL) ^ ((long)stream * 0x165667B19E3779F9L);

@@ -16,6 +16,7 @@
     "SleepStatusFaintingMixin",
     "LivingFaintPoseMixin",
     "LevelChunkCleanRoomMixin",
+    "ChunkSaveThreadGuardMixin",
     "MobGoalAccessorMixin",
     "CrafterBlockMixin",
     "MobSunEventBurnMixin",

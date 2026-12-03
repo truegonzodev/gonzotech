@@ -27,12 +27,25 @@ import net.minecraft.world.level.block.state.BlockState;
  * при радиационном скане с обычным темпом; предметы друг друга не облучают,
  * постоянная эмиссия не меняется. Счётчик зрителей управляет OPEN и звуками крышки.
  */
-public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider {
+public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyContainer, MenuProvider, net.minecraft.world.RandomizableContainer {
 
     public static final int SLOT_COUNT = 9;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int openers;
+    private net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
+    private long lootSeed;
+
+    @Override public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> getLootTable() { return lootTable; }
+    @Override public void setLootTable(net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table) { lootTable = table; }
+    @Override public long getLootTableSeed() { return lootSeed; }
+    @Override public void setLootTableSeed(long seed) { lootSeed = seed; }
+    @Override public void unpackLootTable(Player player) {
+        if (lootTable == null || !(level instanceof net.minecraft.server.level.ServerLevel server)
+            || !server.getServer().isSameThread()) return;
+        net.minecraft.world.RandomizableContainer.super.unpackLootTable(player);
+        setChanged();
+    }
 
     public ThirdLeadChestBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.THIRD_LEAD_CHEST.get(), pos, state);
@@ -41,11 +54,12 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
     // ─────────────────────────── Container ───────────────────────────
 
     @Override public int getContainerSize() { return SLOT_COUNT; }
-    @Override public boolean isEmpty() { return items.stream().allMatch(ItemStack::isEmpty); }
-    @Override public ItemStack getItem(int slot) { return items.get(slot); }
+    @Override public boolean isEmpty() { unpackLootTable(null); return items.stream().allMatch(ItemStack::isEmpty); }
+    @Override public ItemStack getItem(int slot) { unpackLootTable(null); return items.get(slot); }
 
     @Override
     public ItemStack removeItem(int slot, int count) {
+        unpackLootTable(null);
         ItemStack removed = ContainerHelper.removeItem(items, slot, count);
         if (!removed.isEmpty()) setChanged();
         return removed;
@@ -53,6 +67,7 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
+        unpackLootTable(null);
         ItemStack removed = ContainerHelper.takeItem(items, slot);
         if (!removed.isEmpty()) setChanged();
         return removed;
@@ -60,6 +75,7 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
 
     @Override
     public void setItem(int slot, ItemStack stack) {
+        unpackLootTable(null);
         items.set(slot, stack.copyWithCount(Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), getMaxStackSize()))));
         setChanged();
     }
@@ -74,6 +90,7 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
 
     @Override
     public void clearContent() {
+        unpackLootTable(null);
         items.clear();
         setChanged();
     }
@@ -140,6 +157,8 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
 
     @Override
     public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        if (player.isSpectator() && lootTable != null) return null;
+        unpackLootTable(player);
         return new ThirdLeadChestMenu(id, inventory, this);
     }
 
@@ -148,13 +167,14 @@ public class ThirdLeadChestBlockEntity extends BlockEntity implements WorldlyCon
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, items, registries);
+        if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, registries);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        ContainerHelper.loadAllItems(tag, items, registries);
+        items.clear(); lootTable = null; lootSeed = 0;
+        if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, registries);
         openers = 0;
     }
 }
