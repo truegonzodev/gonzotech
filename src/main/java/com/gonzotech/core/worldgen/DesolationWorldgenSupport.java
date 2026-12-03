@@ -29,7 +29,12 @@ final class DesolationWorldgenSupport {
      * accidentally turn cave floors or ocean beds into feature sites.
      */
     static int findGroundY(WorldGenLevel level, int x, int z) {
-        int topY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+        return findGroundY(level, x, z, Heightmap.Types.WORLD_SURFACE_WG);
+    }
+
+    /** Command placement in a full ServerLevel uses its live WORLD_SURFACE map. */
+    static int findGroundY(WorldGenLevel level, int x, int z, Heightmap.Types heightmap) {
+        int topY = level.getHeight(heightmap, x, z) - 1;
         if (topY <= level.getMinY() || topY >= level.getMaxY()) {
             return NO_SURFACE;
         }

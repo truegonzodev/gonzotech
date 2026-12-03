@@ -85,6 +85,7 @@ public class GonzoTechMod {
         com.gonzotech.core.registry.GreatswordRecipeSerializers.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
         ModFeatures.register(modEventBus);
+        com.gonzotech.core.registry.ModStructures.register(modEventBus);
         com.gonzotech.core.registry.ModPlacementModifiers.register(modEventBus);
         ModAttachments.register(modEventBus);
         com.gonzotech.core.psyche.ModPsycheAttachments.register(modEventBus);
