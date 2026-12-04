@@ -1426,5 +1426,9 @@
   "block.gonzotech.vicious_soil": "Порочная земля",
   "block.gonzotech.active_soil": "Активная почва",
   "block.gonzotech.absolute_territory": "Абсолютная территория",
-  "entity.gonzotech.baby_creeper": "Бейби-крипер"
+  "entity.gonzotech.baby_creeper": "Бейби-крипер",
+  "toast.gonzotech.notes.title": "Новые страницы в заметках!",
+  "toast.gonzotech.notes.count": "Открыто страниц: %s",
+  "advancements.gonzotech.strange_writing.title": "Странная зарисовка",
+  "advancements.gonzotech.strange_writing.description": "Изучите зарисовку альт-жителя"
 }

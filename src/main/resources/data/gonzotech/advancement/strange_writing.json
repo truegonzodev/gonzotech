@@ -1,0 +1,22 @@
+{
+  "parent": "gonzotech:root",
+  "display": {
+    "icon": {
+      "id": "gonzotech:strange_writing"
+    },
+    "title": {
+      "translate": "advancements.gonzotech.strange_writing.title"
+    },
+    "description": {
+      "translate": "advancements.gonzotech.strange_writing.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "read": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

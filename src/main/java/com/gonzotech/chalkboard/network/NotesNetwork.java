@@ -140,15 +140,25 @@ public final class NotesNetwork {
         };
     }
 
-    public record OpenSketchPayload() implements CustomPacketPayload {
-        public static final Type<OpenSketchPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"open_sketch"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, OpenSketchPayload> STREAM_CODEC = StreamCodec.unit(new OpenSketchPayload());
+    public record SketchActivationPayload() implements CustomPacketPayload {
+        public static final Type<SketchActivationPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"sketch_activation"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SketchActivationPayload> STREAM_CODEC = StreamCodec.unit(new SketchActivationPayload());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Explicit S2C delta; the server, not a GUI event, determines page availability. */
+    public record NotesUnlockedPayload(List<Integer> pages) implements CustomPacketPayload {
+        public static final Type<NotesUnlockedPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"notes_unlocked"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, NotesUnlockedPayload> STREAM_CODEC =
+            PAGE_LIST.map(NotesUnlockedPayload::new,NotesUnlockedPayload::pages);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
     public static void register(PayloadRegistrar registrar) {
-        registrar.playToClient(OpenSketchPayload.TYPE, OpenSketchPayload.STREAM_CODEC,
-            (payload, context) -> context.enqueueWork(() -> com.gonzotech.chalkboard.client.ScholarNotesClientHandler.openSketch()));
+        registrar.playToClient(NotesUnlockedPayload.TYPE, NotesUnlockedPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.gonzotech.chalkboard.client.NotesUnlockNotification.show(payload.pages())));
+        registrar.playToClient(SketchActivationPayload.TYPE, SketchActivationPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.gonzotech.chalkboard.client.DiscoveryActivationClient.playSketch()));
         registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(FavoriteNotePayload.TYPE, FavoriteNotePayload.STREAM_CODEC,
                 (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "notes_favorite", () -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;
@@ -191,7 +201,30 @@ public final class NotesNetwork {
 
     /** Собрать и отправить актуальное состояние игроку. */
     public static void sendToPlayer(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, snapshot(player));
+        publish(player, snapshot(player), true);
+    }
+
+    /** Once per second catches time gates, effects and future gates through the same predicate. */
+    public static void pollUnlocks(ServerPlayer player) {
+        publish(player, snapshot(player), false);
+    }
+
+    public static java.util.Set<Integer> visiblePages(NotesState state) {
+        var result=new java.util.HashSet<Integer>();
+        for(var page:ScholarNotesContent.PAGES)
+            if(page.titleKey()!=null && ScholarNotesContent.isUnlocked(page,state))result.add(page.number());
+        return java.util.Set.copyOf(result);
+    }
+
+    private static void publish(ServerPlayer player, NotesDataPayload data, boolean requested) {
+        var state=new NotesState(data.playtimeTicks(),data.tier1Unlocked(),data.tier2Unlocked(),data.tier3Unlocked(),java.util.Set.copyOf(data.noteFlags()));
+        var progress=player.getData(ModAttachments.CHALKBOARD_PROGRESS);
+        var visible=visiblePages(state);
+        boolean changed=progress.notesVisibilityChanged(visible);
+        var added=changed?progress.observeVisibleNotes(visible):List.<Integer>of();
+        if(changed)player.setData(ModAttachments.CHALKBOARD_PROGRESS,progress);
+        if(requested || changed)PacketDistributor.sendToPlayer(player,data);
+        if(!added.isEmpty())PacketDistributor.sendToPlayer(player,new NotesUnlockedPayload(added));
     }
 
     private static NotesDataPayload snapshot(ServerPlayer player) {

@@ -14,5 +14,6 @@ public final class NotesClientSession {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         NotesNetwork.CLIENT_DATA = null;
+        NotesUnlockNotification.clear();
     }
 }

@@ -41,7 +41,11 @@ public final class AltPocket {
     public static void seed(AltPocket pocket, RandomSource random) {
         var choices=new ArrayList<>(trinkets());
         int types=4+random.nextInt(3);
-        for(int t=0;t<types;t++) {
+        // One independent 1-in-6 roll per resident, part of the same 4..6 types.
+        choices.removeIf(stack -> stack.is(ModItems.STRANGE_WRITING.get()));
+        boolean sketch=random.nextInt(6)==0;
+        if(sketch)pocket.addOne(new ItemStack(ModItems.STRANGE_WRITING.get()));
+        for(int t=sketch?1:0;t<types;t++) {
             int total=choices.stream().mapToInt(AltPocket::weight).sum(),pick=random.nextInt(total),index=0;
             while(pick>=weight(choices.get(index)))pick-=weight(choices.get(index++));
             ItemStack item=choices.remove(index);
@@ -50,7 +54,6 @@ public final class AltPocket {
         }
     }
     private static int weight(ItemStack s) {
-        if(s.is(ModItems.STRANGE_WRITING.get()))return 1;
         if(s.is(Items.NAUTILUS_SHELL) || s.is(Items.EMERALD) || s.is(Items.CHAINMAIL_HELMET)
             || s.is(Items.CHAINMAIL_CHESTPLATE) || s.is(Items.CHAINMAIL_LEGGINGS) || s.is(Items.CHAINMAIL_BOOTS))return 3;
         if(s.is(Items.SPECTRAL_ARROW))return 5;

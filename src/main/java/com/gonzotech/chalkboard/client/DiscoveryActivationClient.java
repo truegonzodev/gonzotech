@@ -16,6 +16,12 @@ public final class DiscoveryActivationClient {
     private DiscoveryActivationClient() {
     }
 
+    public static void playSketch() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.gameRenderer != null)
+            mc.gameRenderer.displayItemActivation(new ItemStack(ModItems.STRANGE_WRITING.get()));
+    }
+
     /** Проиграть анимацию тотема для «Открытия» под номером {@code num} (1..16). */
     public static void play(int num) {
         Minecraft mc = Minecraft.getInstance();

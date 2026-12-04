@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Server owns the permanent flag and consumption; S2C only opens the known page. */
+/** One real activation: unlock, achievement, visual and sound; never opens a screen or chat. */
 public final class StrangeWritingItem extends Item {
     public StrangeWritingItem(Properties props) { super(props); }
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -19,9 +19,12 @@ public final class StrangeWritingItem extends Item {
             if (progress.unlockNoteFlag(ScholarNoteFlags.STRANGE_WRITING)) {
                 player.getItemInHand(hand).shrink(1);
                 sp.setData(ModAttachments.CHALKBOARD_PROGRESS, progress);
+                NotesNetwork.sendToPlayer(sp);
+                com.gonzotech.chalkboard.advancement.ModAdvancements.awardStrangeWriting(sp);
+                PacketDistributor.sendToPlayer(sp, new NotesNetwork.SketchActivationPayload());
+                level.playSound(null,sp.getX(),sp.getY(),sp.getZ(),net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
+                    net.minecraft.sounds.SoundSource.PLAYERS,.8F,1.2F);
             }
-            NotesNetwork.sendToPlayer(sp);
-            PacketDistributor.sendToPlayer(sp, new NotesNetwork.OpenSketchPayload());
         }
         return InteractionResult.SUCCESS;
     }

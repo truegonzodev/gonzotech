@@ -88,3 +88,8 @@ Bridge выбирают создатели серверов, не автор GT.
 [D-SEC1](CURRENT-STATE.md#d-sec1) содержит только SEC-1/A6 (bounded ingress других C2 S, не замена существующего Plotnick/Fence) и SEC-2/A7 (server-confirmed crisis action/частота/повторы). SEC-3 из старого исходника не является открытой задачей: автор повторно подтвердил закрытие№9 без native-прогона. Справочный WG-чек-лист выше сохраняет ограничения совместимости, но не создаёт очередь приёмки. Источники — [OUTDATED_AUTHOR332_03](archive/editions/0.3.332/OUTDATED_AUTHOR332_03.md).
 
 Предыдущая редакция профиля: [до синхронизации пакетов332](archive/editions/0.3.332/OUTDATED_BEFORE_AUTHOR_SYNC332_INTEGRATIONS.md); причина и границы — [HISTORY](HISTORY.md#author-sync332).
+
+<a id="question355"></a>
+## 0.3.355 — вопросик и сторонние улучшатели частиц
+
+gonzotech:question_mark больше не создаёт экземпляр ванильного HeartParticle. QuestionMarkParticle наследует непосредственно TextureSheetParticle, имеет собственный Provider и затухание alpha на TRANSLUCENT-листе. Это устраняет прямое применение сторонних обработчиков HeartParticle к вопросику; исходный мод, добавляющий красный эффект, автор не назвал, совместный клиентский прогон не выполнялся. Регистрация ID/PNG и логика стана криперов не меняются; vanilla HEART для кормления остаётся прежним.

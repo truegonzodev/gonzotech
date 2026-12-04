@@ -55,7 +55,7 @@ public final class AltLifeGameTests {
             h.assertTrue(amounts.getOrDefault(ModItems.STRANGE_WRITING.get(),0)<=1,"one sketch maximum");
             sketches+=amounts.getOrDefault(ModItems.STRANGE_WRITING.get(),0);
         }
-        h.assertTrue(sketches>0 && sketches<1000,"rare sketch reachable");
+        h.assertTrue(sketches>=280 && sketches<=390,"one in six residents has a single sketch: "+sketches);
         var a=alt(h);a.setFactoryHome(a.blockPosition(),19);a.life.pocket.addOne(new ItemStack(Items.PAPER));
         var tag=new CompoundTag();a.addAdditionalSaveData(tag);
         var b=alt(h);b.readAdditionalSaveData(tag);b.life.initialize();
@@ -226,6 +226,25 @@ public final class AltLifeGameTests {
         h.succeed();
     }
     @GameTest(template="radiation_empty")
+    public static void altExchangeCanBeStolenWithoutReplacement(GameTestHelper h) {
+        var level=h.getLevel();var a=alt(h);var b=alt(h);var thief=player(h);
+        a.setPos(a.position().add(0,12,0));b.setPos(a.position().add(1,0,0));thief.setPos(a.position());
+        level.addFreshEntity(a);level.addFreshEntity(b);
+        try {
+            a.life.partner=b.getUUID();b.life.partner=a.getUUID();a.life.mode=b.life.mode=AltLife.Mode.SOCIAL_SHOW;
+            a.life.escrow=new ItemStack(Items.PAPER);b.life.escrow=new ItemStack(Items.NAUTILUS_SHELL);
+            a.life.remaining=b.life.remaining=1;
+            a.life.tick(level);b.life.tick(level);a.life.tick(level);
+            var drops=level.getEntitiesOfClass(ItemEntity.class,a.getBoundingBox().inflate(2),e->e.getPersistentData().hasUUID("AltRecipient"));
+            h.assertTrue(drops.size()==2,"both real exchange drops exist");
+            for(var item:drops){item.setNoPickUpDelay();item.playerTouch(thief);}
+            h.assertTrue(thief.getInventory().countItem(Items.PAPER)==1 && thief.getInventory().countItem(Items.NAUTILUS_SHELL)==1,"player can steal either exchange drop");
+            for(int i=0;i<220;i++){a.tickCount++;b.tickCount++;a.life.tick(level);b.life.tick(level);}
+            h.assertTrue(a.life.pocket.count()==0 && b.life.pocket.count()==0 && a.life.escrow.isEmpty() && b.life.escrow.isEmpty(),"stolen goods are never recreated");
+        } finally {a.discard();b.discard();}
+        h.succeed();
+    }
+    @GameTest(template="radiation_empty")
     public static void altRecipientSurvivesItemMerge(GameTestHelper h) throws Exception {
         var a=new ItemEntity(h.getLevel(),0,100,0,new ItemStack(Items.PAPER));
         var b=new ItemEntity(h.getLevel(),0,100,0,new ItemStack(Items.PAPER));
@@ -245,7 +264,17 @@ public final class AltLifeGameTests {
         h.assertTrue(AltPocket.payment(PotionContents.createItemStack(Items.SPLASH_POTION,Potions.WATER)),"effectless splash accepted");
         h.assertTrue(!AltPocket.payment(PotionContents.createItemStack(Items.POTION,Potions.POISON)),"poison rejected");
         h.assertTrue(!AltPocket.payment(new ItemStack(Items.PAPER)),"paper not payment");
-        var p=player(h);p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.STRANGE_WRITING.get(),2));
+        var packets=new ArrayList<net.minecraft.network.protocol.common.custom.CustomPacketPayload>();
+        var p=player(h);
+        new net.minecraft.server.network.ServerGamePacketListenerImpl(h.getLevel().getServer(),
+            new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),p,
+            net.minecraft.server.network.CommonListenerCookie.createInitial(p.getGameProfile(),false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket payload)packets.add(payload.payload());
+            }
+        };
+        com.gonzotech.chalkboard.network.NotesNetwork.sendToPlayer(p);packets.clear();
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.STRANGE_WRITING.get(),2));
         var page=ScholarNotesContent.PAGES.get(ScholarNotesContent.indexOfNumber(38));
         h.assertTrue(!ScholarNotesContent.isUnlocked(page,new NotesState(999999,true,true,true,Set.of())),"page locked even with all tiers");
         ModItems.STRANGE_WRITING.get().use(h.getLevel(),p,InteractionHand.MAIN_HAND);
@@ -253,6 +282,12 @@ public final class AltLifeGameTests {
         var flags=p.getData(ModAttachments.CHALKBOARD_PROGRESS).getNoteFlags();
         h.assertTrue(p.getMainHandItem().getCount()==1 && flags.contains(ScholarNoteFlags.STRANGE_WRITING),"one permanent activation only");
         h.assertTrue(ScholarNotesContent.isUnlocked(page,new NotesState(0,false,false,false,flags)),"consumable alone unlocks page");
+        var achievement=h.getLevel().getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.parse("gonzotech:strange_writing"));
+        h.assertTrue(achievement!=null && p.getAdvancements().getOrStartProgress(achievement).isDone(),"separate sketch achievement awarded");
+        h.assertTrue(packets.stream().filter(v->v instanceof com.gonzotech.chalkboard.network.NotesNetwork.SketchActivationPayload).count()==1,"one activation visual only");
+        var unlocked=packets.stream().filter(v->v instanceof com.gonzotech.chalkboard.network.NotesNetwork.NotesUnlockedPayload)
+            .map(v->(com.gonzotech.chalkboard.network.NotesNetwork.NotesUnlockedPayload)v).toList();
+        h.assertTrue(unlocked.size()==1 && unlocked.getFirst().pages().equals(List.of(38)),"one page-transition notification, no repeat activation");
         h.succeed();
     }
 }

@@ -83,6 +83,10 @@ public class ModAdvancements {
         awardAchievement(player, "wrench_eaten");
     }
 
+    public static void awardStrangeWriting(ServerPlayer player) {
+        awardAchievement(player, "strange_writing");
+    }
+
     /** Idempotently grants all remaining criteria for a code-driven achievement. */
     private static void awardAchievement(ServerPlayer player, String path) {
         if (player == null || player.getServer() == null) return;

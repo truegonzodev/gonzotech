@@ -232,6 +232,7 @@ public class GonzoTechMod {
             // Регистрируется через UniversalTooltip (@EventBusSubscriber).
             // Instruments belong to a real GUI layer, not Post at the restored root Z.
             modEventBus.addListener(com.gonzotech.core.client.InstrumentHud::registerLayers);
+            modEventBus.addListener(com.gonzotech.chalkboard.client.NotesUnlockNotification::registerLayers);
             // Фаза 4 — скайбоксы космических измерений (Луна/Марс/Европа).
             modEventBus.addListener(com.gonzotech.space.client.SpaceClient::onRegisterDimensionEffects);
             // Фаза 4 — рендерер горизонта событий Чёрных Дыр.

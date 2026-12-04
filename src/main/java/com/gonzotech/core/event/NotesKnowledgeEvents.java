@@ -65,9 +65,7 @@ public final class NotesKnowledgeEvents {
             }
         }
         if (changed) player.setData(ModAttachments.CHALKBOARD_PROGRESS, progress);
-        int time = player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME));
-        if (changed || (time >= 72_000 && time < 72_020) || (time >= 144_000 && time < 144_020)) {
-            NotesNetwork.sendToPlayer(player);
-        }
+        if(changed)NotesNetwork.sendToPlayer(player);
+        else NotesNetwork.pollUnlocks(player);
     }
 }

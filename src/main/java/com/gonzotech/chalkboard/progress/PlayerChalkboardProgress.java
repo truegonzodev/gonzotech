@@ -31,7 +31,9 @@ public class PlayerChalkboardProgress {
                     // Флаги действий «Заметок учёного» (глава «Познание мира»); поле
                     // необязательное — старые сохранения без него декодируются как пустой набор.
                     Codec.STRING.listOf().optionalFieldOf("noteFlags", List.of()).forGetter(p -> new ArrayList<>(p.getNoteFlags())),
-                    Codec.INT.listOf().optionalFieldOf("favoriteNotes", List.of()).forGetter(PlayerChalkboardProgress::getFavoriteNotes)
+                    Codec.INT.listOf().optionalFieldOf("favoriteNotes", List.of()).forGetter(PlayerChalkboardProgress::getFavoriteNotes),
+                    Codec.BOOL.optionalFieldOf("notesObserved", false).forGetter(p -> p.notesObserved),
+                    Codec.INT.listOf().optionalFieldOf("visibleNotes", List.of()).forGetter(p -> new ArrayList<>(p.visibleNotes))
             ).apply(instance, PlayerChalkboardProgress::new)
     );
 
@@ -45,15 +47,17 @@ public class PlayerChalkboardProgress {
     /** Одноразовые флаги действий для «Заметок учёного» (см. ScholarNoteFlags). */
     private final Set<String> noteFlags;
     private final NotesFavorites favoriteNotes;
+    private boolean notesObserved;
+    private final Set<Integer> visibleNotes;
 
     public PlayerChalkboardProgress() {
-        this(0, List.of(), List.of(), Map.of(), Map.of(), "", false, List.of(), List.of());
+        this(0, List.of(), List.of(), Map.of(), Map.of(), "", false, List.of(), List.of(), false, List.of());
     }
 
     public PlayerChalkboardProgress(int currentDiscoveryIndex, List<Integer> tiers, List<String> secrets,
                                   Map<String, String> savedExpr, Map<String, String> savedDrawing,
                                   String globalDrawingJson, boolean receivedScholarNotes,
-                                  List<String> noteFlags, List<Integer> favoriteNotes) {
+                                  List<String> noteFlags, List<Integer> favoriteNotes, boolean notesObserved, List<Integer> visibleNotes) {
         this.currentDiscoveryIndex = Math.max(0, currentDiscoveryIndex);
         this.unlockedRecipeTiers = new HashSet<>(tiers);
         this.unlockedSecretQuantities = new HashSet<>(secrets);
@@ -63,6 +67,20 @@ public class PlayerChalkboardProgress {
         this.receivedScholarNotes = receivedScholarNotes;
         this.noteFlags = new HashSet<>(noteFlags);
         this.favoriteNotes = new NotesFavorites(favoriteNotes);
+        this.notesObserved = notesObserved;
+        this.visibleNotes = new HashSet<>(visibleNotes);
+    }
+
+    public boolean notesVisibilityChanged(Set<Integer> visible) {
+        return !notesObserved || !visibleNotes.equals(visible);
+    }
+
+    /** First observation establishes a silent baseline; later locked -> available transitions notify. */
+    public List<Integer> observeVisibleNotes(Set<Integer> visible) {
+        var added = new ArrayList<Integer>();
+        if(notesObserved) for(int id:visible) if(!visibleNotes.contains(id))added.add(id);
+        notesObserved=true;visibleNotes.clear();visibleNotes.addAll(visible);
+        added.sort(Integer::compareTo);return List.copyOf(added);
     }
 
     public List<Integer> getFavoriteNotes() { return favoriteNotes.pages(); }
