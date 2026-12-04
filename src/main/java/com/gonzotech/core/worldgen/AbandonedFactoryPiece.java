@@ -136,6 +136,8 @@ public final class AbandonedFactoryPiece extends StructurePiece {
             var alt = ModEntities.ALT.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
             if (alt != null) {
                 alt.setPersistenceRequired();
+                alt.setFactoryHome(new BlockPos(originX + plan.width / 2, gy + 1, originZ + plan.depth / 2),
+                    (int)Math.ceil(Math.hypot(plan.width, plan.depth) / 2) + 8);
                 alt.moveTo(wx + .5, gy + 1, wz + .5, (float)(plan.unit(40, x, z) * 360), 0);
                 alt.finalizeSpawn(level, level.getCurrentDifficultyAt(feet), EntitySpawnReason.STRUCTURE, null);
                 level.addFreshEntityWithPassengers(alt);

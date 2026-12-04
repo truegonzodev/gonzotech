@@ -14,9 +14,9 @@ import net.minecraft.util.Mth;
  * математика анимации, переписанная со {@code VillagerModel.setupAnim}:
  * поворот головы на {@code yRot/xRot} состояния и махи ног
  * {@code cos(pos * 0.6662) * 1.4 * speed * 0.5}. «Недовольство» (виляние носом)
- * опущено — без АИ и торговли этот флаг не возникает.</p>
+ * не используется: предмет/питьё и сон отображаются отдельным слоем/состоянием.</p>
  */
-public class AltVillagerModel extends EntityModel<AltVillagerRenderState> implements HeadedModel {
+public class AltVillagerModel extends EntityModel<AltVillagerRenderState> implements HeadedModel, net.minecraft.client.model.VillagerLikeModel {
 
     private final ModelPart head;
     private final ModelPart hat;
@@ -45,6 +45,10 @@ public class AltVillagerModel extends EntityModel<AltVillagerRenderState> implem
         this.leftLeg.xRot = Mth.cos(state.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * state.walkAnimationSpeed * 0.5F;
         this.rightLeg.yRot = 0.0F;
         this.leftLeg.yRot = 0.0F;
+    }
+
+    @Override public void translateToArms(com.mojang.blaze3d.vertex.PoseStack pose) {
+        root().getChild("arms").translateAndRotate(pose);
     }
 
     @Override

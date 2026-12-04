@@ -226,6 +226,7 @@ public final class SpaceCommand {
 
     /** Все флаги «Познания мира» разом — для {@code all}. */
     private static final List<String> ALL_NOTE_FLAGS = List.of(
+        com.gonzotech.chalkboard.notes.ScholarNoteFlags.STRANGE_WRITING,
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.CESIUM,
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.WOLFRAM,
         com.gonzotech.chalkboard.notes.ScholarNoteFlags.SUN_FADE,
@@ -279,7 +280,7 @@ public final class SpaceCommand {
         switch (raw) {
             case "cesium", "wolfram", "sun_fade", "sun_event", "discovery_3",
                  "cobblestone", "necrosis_seen", "tuff_seen", "deepslate_seen",
-                 "calcite_seen", "uranium_seen", "thorium_seen", "radium_seen" -> {
+                 "calcite_seen", "uranium_seen", "thorium_seen", "radium_seen", "strange_writing" -> {
                 what = raw;
                 if (unlock) progress.unlockNoteFlag(raw);
                 else progress.forgetNoteFlag(raw);

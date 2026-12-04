@@ -496,10 +496,10 @@ public final class ScholarNotesContent {
                     null),
 
             // 38 — «Зарисовка» (0.3.77): книга «Познание мира», сразу после
-            // «Угасания солнца». Гейта открытия пока нет (ALWAYS) — автор
-            // прикрутит его позже. Справа — чистая иллюстрация page_gonzo
+            // «Угасания солнца». Открывается использованием strange_writing.
+            // Справа — чистая иллюстрация page_gonzo
             // (арт в шаблоне), текст слева.
-            new ScholarPage(38, ScholarChapter.ERA_2, ScholarUnlock.ALWAYS,
+            new ScholarPage(38, ScholarChapter.ERA_2, ScholarUnlock.FLAG_STRANGE_WRITING,
                     "gui.gonzotech.notes.p44.title",
                     "gui.gonzotech.notes.p44.body",
                     List.of(),

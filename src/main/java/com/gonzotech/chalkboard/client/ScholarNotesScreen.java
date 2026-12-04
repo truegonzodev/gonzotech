@@ -166,6 +166,9 @@ public class ScholarNotesScreen extends Screen {
     private boolean sketchSequenceConsumed;
     private SoundInstance sketchSound;
 
+    private int requestedPage = -1;
+    public ScholarNotesScreen(int page) { this(); this.requestedPage = page; }
+
     public ScholarNotesScreen() {
         super(Component.translatable("gui.gonzotech.notes.title"));
     }
@@ -176,6 +179,8 @@ public class ScholarNotesScreen extends Screen {
         this.topPos = (this.height - FRAME_H) / 2;
         if (!initialized) {
             this.pageIndex = ScholarNotesContent.firstUnlockedIndex(state());
+            int requested = ScholarNotesContent.indexOfNumber(requestedPage);
+            if (requested >= 0 && ScholarNotesContent.isUnlocked(ScholarNotesContent.PAGES.get(requested), state())) this.pageIndex = requested;
             initialized = true;
         }
         this.scroll = 0;

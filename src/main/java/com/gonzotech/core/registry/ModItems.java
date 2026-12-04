@@ -83,6 +83,9 @@ public class ModItems {
      * ({@code chalkboard/notes/ScholarNotesContent}). Наполнены главы I–II,
      * главы III–V — пустые вкладки (задел).
      */
+    public static final DeferredItem<com.gonzotech.chalkboard.item.StrangeWritingItem> STRANGE_WRITING =
+        ITEMS.registerItem("strange_writing", props -> new com.gonzotech.chalkboard.item.StrangeWritingItem(props.stacksTo(16)));
+
     public static final DeferredItem<com.gonzotech.chalkboard.item.ScholarNotesItem> SCHOLAR_NOTES =
         ITEMS.registerItem("scholar_notes",
             props -> new com.gonzotech.chalkboard.item.ScholarNotesItem(props.stacksTo(1)));

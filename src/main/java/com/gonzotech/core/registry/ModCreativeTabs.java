@@ -48,6 +48,7 @@ public class ModCreativeTabs {
                 output.accept(ModItems.CHALKBOARD_ITEM.get());
                 // Заметки учёного — сразу за доской резонанса.
                 output.accept(ModItems.SCHOLAR_NOTES.get());
+                output.accept(ModItems.STRANGE_WRITING.get());
                 // Инструменты: ключ сразу за заметками, затем измерительные приборы.
                 output.accept(com.gonzotech.machines.registry.ModMachines.WRENCH.get());
                 output.accept(ModItems.MAGNET.get());

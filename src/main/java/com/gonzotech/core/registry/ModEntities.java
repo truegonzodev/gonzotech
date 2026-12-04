@@ -23,7 +23,7 @@ public class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
         DeferredRegister.create(Registries.ENTITY_TYPE, GonzoTechMod.MOD_ID);
 
-    /** Копия вилладжера без АИ; спавн только яйцом призыва. */
+    /** Альт-житель: яйцо/команда и привязанные к фабрике жители. */
     public static final DeferredHolder<EntityType<?>, EntityType<AltVillagerEntity>> ALT =
         ENTITIES.register("alt", () -> EntityType.Builder.of(AltVillagerEntity::new, MobCategory.MISC)
             .sized(0.6F, 1.95F)
@@ -53,6 +53,12 @@ public class ModEntities {
             .sized(0.3F, 0.85F).eyeHeight(0.72F).clientTrackingRange(8)
             .build(ResourceKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "baby_creeper"))));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gonzotech.core.entity.AltBottleEntity>> ALT_BOTTLE =
+        ENTITIES.register("alt_bottle", () -> EntityType.Builder.<com.gonzotech.core.entity.AltBottleEntity>of(
+            com.gonzotech.core.entity.AltBottleEntity::new, MobCategory.MISC).sized(.25F,.25F)
+            .clientTrackingRange(4).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"alt_bottle"))));
 
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);

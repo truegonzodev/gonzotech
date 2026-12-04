@@ -36,6 +36,6 @@ public final class ModSounds {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, name)));
     }
-    public static void register(IEventBus bus) { SOUNDS.register(bus); }
+    public static void register(IEventBus bus) { com.gonzotech.core.entity.AltSounds.bootstrap(); SOUNDS.register(bus); }
     private ModSounds() {}
 }

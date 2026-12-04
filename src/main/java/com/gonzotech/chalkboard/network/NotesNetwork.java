@@ -140,7 +140,15 @@ public final class NotesNetwork {
         };
     }
 
+    public record OpenSketchPayload() implements CustomPacketPayload {
+        public static final Type<OpenSketchPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"open_sketch"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenSketchPayload> STREAM_CODEC = StreamCodec.unit(new OpenSketchPayload());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToClient(OpenSketchPayload.TYPE, OpenSketchPayload.STREAM_CODEC,
+            (payload, context) -> context.enqueueWork(() -> com.gonzotech.chalkboard.client.ScholarNotesClientHandler.openSketch()));
         registrar.executesOn(net.neoforged.neoforge.network.registration.HandlerThread.NETWORK).playToServer(FavoriteNotePayload.TYPE, FavoriteNotePayload.STREAM_CODEC,
                 (payload, context) -> com.gonzotech.core.network.PayloadQueueGuard.enqueue(context, "notes_favorite", () -> {
                     if (!(context.player() instanceof ServerPlayer player)) return;

@@ -15,6 +15,10 @@ public final class ScholarNotesClientHandler {
         Minecraft.getInstance().setScreen(new ScholarNotesScreen());
     }
 
+    public static void openSketch() {
+        Minecraft.getInstance().setScreen(new ScholarNotesScreen(38));
+    }
+
     private ScholarNotesClientHandler() {
     }
 }

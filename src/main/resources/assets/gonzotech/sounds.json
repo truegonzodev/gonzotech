@@ -137,5 +137,86 @@
         "volume": 1.0
       }
     ]
+  },
+  "alt.yes": {
+    "sounds": []
+  },
+  "alt.no": {
+    "sounds": []
+  },
+  "alt.ambient1": {
+    "sounds": []
+  },
+  "alt.ambient2": {
+    "sounds": []
+  },
+  "alt.ambient3": {
+    "sounds": []
+  },
+  "alt.ambient4": {
+    "sounds": []
+  },
+  "alt.attack1": {
+    "sounds": []
+  },
+  "alt.attack2": {
+    "sounds": []
+  },
+  "alt.attack3": {
+    "sounds": []
+  },
+  "alt.hurt1": {
+    "sounds": []
+  },
+  "alt.hurt2": {
+    "sounds": []
+  },
+  "alt.hurt3": {
+    "sounds": []
+  },
+  "alt.happy": {
+    "sounds": []
+  },
+  "alt.angry": {
+    "sounds": []
+  },
+  "alt.drunk": {
+    "sounds": []
+  },
+  "alt.alcoholiccoma": {
+    "sounds": []
+  },
+  "alt.trading1": {
+    "sounds": []
+  },
+  "alt.trading2": {
+    "sounds": []
+  },
+  "alt.death1": {
+    "sounds": []
+  },
+  "alt.death2": {
+    "sounds": []
+  },
+  "alt.talkingtoplayer1": {
+    "sounds": []
+  },
+  "alt.talkingtoplayer2": {
+    "sounds": []
+  },
+  "alt.talkingtoplayer3": {
+    "sounds": []
+  },
+  "alt.talkingtoalt1": {
+    "sounds": []
+  },
+  "alt.talkingtoalt2": {
+    "sounds": []
+  },
+  "alt.talkingtoalt3": {
+    "sounds": []
+  },
+  "alt.confused": {
+    "sounds": []
   }
 }

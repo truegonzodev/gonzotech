@@ -66,7 +66,7 @@ public class GonzoTechMod {
         // Атрибуты «альт-жителя» — точь-в-точь как у вилладжера (ход 0.5).
         modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(
             com.gonzotech.core.registry.ModEntities.ALT.get(),
-            net.minecraft.world.entity.npc.Villager.createAttributes().build()));
+            com.gonzotech.core.entity.AltVillagerEntity.createAttributes().build()));
         modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(
             com.gonzotech.core.registry.ModEntities.OG_CREEPER.get(),
             com.gonzotech.core.entity.OgCreeperEntity.createAttributes().build()));

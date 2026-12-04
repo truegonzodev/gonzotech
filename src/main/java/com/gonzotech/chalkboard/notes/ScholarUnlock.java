@@ -21,6 +21,7 @@ package com.gonzotech.chalkboard.notes;
 public enum ScholarUnlock {
     /** Открыта сразу при создании мира. */
     ALWAYS,
+    FLAG_STRANGE_WRITING,
     /** Открывается, когда в мире наиграно больше 5 минут (6000 тиков). */
     PLAYTIME_5MIN,
     /** Открывается после активации «Открытия 1» (attachment: recipe tier 1). */
@@ -65,6 +66,7 @@ public enum ScholarUnlock {
         if (state.hasFlag(ScholarNoteFlags.DEBUG_ALL)) return true;
         return switch (this) {
             case ALWAYS -> true;
+            case FLAG_STRANGE_WRITING -> state.hasFlag(ScholarNoteFlags.STRANGE_WRITING);
             case DISCOVERY_3 -> state.tier3Unlocked();
             case TUFF_AND_DISCOVERY_1_2H -> renewable(state, ScholarNoteFlags.TUFF);
             case DEEPSLATE_AND_DISCOVERY_1_2H -> renewable(state, ScholarNoteFlags.DEEPSLATE);

@@ -9,8 +9,9 @@ import net.minecraft.resources.ResourceLocation;
  * {@code LivingEntityRenderer.extractRenderState}; текстура скина приезжает из
  * {@code AltVillagerEntity.getVariant()} в {@link #texture} (0.3.36).
  */
-public class AltVillagerRenderState extends LivingEntityRenderState {
+public class AltVillagerRenderState extends net.minecraft.client.renderer.entity.state.HoldingEntityRenderState {
 
     /** Скин конкретной сущности: textures/entity/alt/<имя>.png. */
     public ResourceLocation texture;
+    public boolean drinking;
 }

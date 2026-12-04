@@ -58,7 +58,8 @@
     "HopperSlotCapacityMixin",
     "CreeperExcremaniaMixin",
     "CreeperTargetExcremaniaMixin",
-    "CreeperSwellExcremaniaMixin"
+    "CreeperSwellExcremaniaMixin",
+    "AltExchangeItemMergeMixin"
   ],
   "client": [
     "client.AdvancementTabMixin",

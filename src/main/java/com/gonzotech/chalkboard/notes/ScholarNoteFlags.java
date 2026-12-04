@@ -12,6 +12,8 @@ package com.gonzotech.chalkboard.notes;
 public final class ScholarNoteFlags {
 
     /** Игрок впервые получил в инвентарь хотя бы одну форму цезия. */
+    public static final String STRANGE_WRITING = "strange_writing";
+
     public static final String CESIUM = "cesium";
 
     /** Игрок впервые получил в инвентарь вольфрамовый блок (абсорбер). */
