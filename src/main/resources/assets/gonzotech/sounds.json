@@ -218,5 +218,9 @@
   },
   "alt.confused": {
     "sounds": []
-  }
+  },
+  "alt.drunkandangry": {"sounds": []},
+  "alt.drunkandhappy": {"sounds": []},
+  "alt.drunkyes": {"sounds": []},
+  "alt.drunkno": {"sounds": []}
 }

@@ -124,7 +124,7 @@ public final class AltLifeGameTests {
         h.succeed();
     }
     @GameTest(template="radiation_empty")
-    public static void altSocialExchangeAndDeathNoDuplication(GameTestHelper h) {
+    public static void altSocialExchangeAndDeathNoLoot(GameTestHelper h) {
         var a=alt(h);a.setPos(a.position().add(0,12,0));var b=alt(h);b.setPos(a.position().add(1,0,0));
         h.getLevel().addFreshEntity(a);h.getLevel().addFreshEntity(b);
         a.life.partner=b.getUUID();b.life.partner=a.getUUID();a.life.mode=b.life.mode=AltLife.Mode.SOCIAL_SHOW;
@@ -142,9 +142,87 @@ public final class AltLifeGameTests {
             +drops.stream().map(e->e.getItem()+" alive="+e.isAlive()+" los="+a.hasLineOfSight(e)+" recipient="+e.getPersistentData()).toList());
         a.discard();b.discard();
         var dying=alt(h);dying.life.escrow=new ItemStack(Items.EMERALD);dying.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.EMERALD));
+        dying.life.pocket.addOne(new ItemStack(Items.EMERALD));
+        dying.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.EMERALD));dying.setDropChance(EquipmentSlot.OFFHAND,1);
         h.getLevel().addFreshEntity(dying);dying.hurtServer(h.getLevel(),h.getLevel().damageSources().genericKill(),1000);
         var loot=h.getLevel().getEntitiesOfClass(ItemEntity.class,dying.getBoundingBox().inflate(2),e->e.getItem().is(Items.EMERALD));
-        h.assertTrue(loot.stream().mapToInt(e->e.getItem().getCount()).sum()==1,"hand display does not duplicate death loot");
+        h.assertTrue(loot.isEmpty() && dying.life.pocket.count()==0 && dying.life.escrow.isEmpty(),"no pocket, escrow or equipped item death loot");
+        h.succeed();
+    }
+    @GameTest(template="radiation_empty")
+    public static void altProvocationDamageWindowAndPersistence(GameTestHelper h) {
+        var a=alt(h);var p=player(h);var other=player(h);var level=h.getLevel();
+        a.setPos(a.position().add(0,12,0));p.setPos(a.position().add(6,0,0));
+        var damage=level.damageSources().playerAttack(p);
+        a.setInvulnerable(true);a.hurtServer(level,damage,1);
+        h.assertTrue(a.life.provocations==0,"rejected damage is not a provocation");
+        a.setInvulnerable(false);
+        h.assertTrue(a.hurtServer(level,damage,1) && a.life.provocations==1,"actual player hit counted");
+        a.hurtServer(level,damage,1);
+        h.assertTrue(a.life.provocations==1,"invulnerability frame does not count twice");
+        a.life.onPlayerHit(other);
+        h.assertTrue(a.life.provocations==1 && a.life.provoker.equals(other.getUUID()),"different players cannot pool hits");
+        a.life.firstProvocation=level.getGameTime()-601;a.life.onPlayerHit(other);
+        h.assertTrue(a.life.provocations==1,"quiet thirty seconds resets anger");
+        a.life.onPlayerHit(p);a.life.onPlayerHit(p);
+        var tag=new CompoundTag();a.addAdditionalSaveData(tag);var restored=alt(h);restored.readAdditionalSaveData(tag);
+        h.assertTrue(restored.life.provocations==2 && restored.life.provoker.equals(p.getUUID()),"per-player counter persists");
+        restored.life.onPlayerHit(p);
+        h.assertTrue(restored.life.provocations==0 && restored.life.retaliate && restored.life.callAllies,"third hit arms exactly one response and resets count");
+        tag=new CompoundTag();restored.addAdditionalSaveData(tag);var resumed=alt(h);resumed.readAdditionalSaveData(tag);
+        h.assertTrue(resumed.life.retaliate && resumed.life.fearTicks==100,"pending response survives reload");
+        resumed.life.drunkTicks=50;
+        h.assertTrue(resumed.life.voice("angry").equals("drunkandangry") && resumed.life.voice("happy").equals("drunkandhappy")
+            && resumed.life.voice("yes").equals("drunkyes") && resumed.life.voice("no").equals("drunkno"),"drunken voice variants");
+        resumed.life.drunkTicks=0;h.assertTrue(resumed.life.voice("angry").equals("angry"),"sober voice retained");
+        h.succeed();
+    }
+    @GameTest(template="radiation_empty")
+    public static void altRetaliationOneShotAndLocalCall(GameTestHelper h) {
+        var level=h.getLevel();var a=alt(h);var p=player(h);
+        a.setPos(a.position().add(0,12,0));p.setPos(a.position().add(6,0,0));level.addNewPlayer(p);
+        var neighbors=new ArrayList<AltVillagerEntity>();
+        try {
+            for(int i=0;i<20;i++) {
+                var b=alt(h);b.setNoAi(false);b.setPos(a.position().add(0,0,1+i*.2));
+                level.addFreshEntity(b);neighbors.add(b);
+            }
+            var far=alt(h);far.setNoAi(false);far.setPos(a.position().add(16.5,0,0));level.addFreshEntity(far);neighbors.add(far);
+            a.life.onPlayerHit(p);a.life.onPlayerHit(p);a.life.onPlayerHit(p);
+            a.getRandom().setSeed(354);a.life.tick(level);
+            h.assertTrue(!a.life.retaliate && !a.life.callAllies && a.life.attackWait==40,"one successful throw clears response");
+            var selected=neighbors.stream().filter(n->n.life.retaliate).toList();
+            h.assertTrue(!selected.isEmpty() && selected.size()<20 && !far.life.retaliate,"independent partial call, strict radius sixteen");
+            h.assertTrue(selected.stream().allMatch(n->!n.life.callAllies && n.life.provocations==0),"allies have one throw and cannot relay");
+            for(var b:selected) {b.life.tick(level);h.assertTrue(!b.life.retaliate,"ally throws once");}
+            for(int i=0;i<110;i++) {a.life.tick(level);for(var b:neighbors)b.life.tick(level);}
+            var bottles=level.getEntitiesOfClass(AltBottleEntity.class,a.getBoundingBox().inflate(20),e->e.getOwner()==a || neighbors.contains(e.getOwner()));
+            h.assertTrue(bottles.size()==1+selected.size(),"no repeat throws or call cascades after cooldown");
+            bottles.forEach(Entity::discard);
+            h.assertTrue(a.life.fearTicks==0 && a.life.aggressor==null,"finite flee response ends");
+        } finally {
+            neighbors.forEach(Entity::discard);level.removePlayerImmediately(p,Entity.RemovalReason.DISCARDED);
+        }
+        h.succeed();
+    }
+    @GameTest(template="radiation_empty")
+    public static void alcoholUsesVanillaSipCadence(GameTestHelper h) {
+        var sounds=new ArrayList<net.minecraft.sounds.SoundEvent>();
+        var listener=new net.minecraft.world.entity.animal.Cow(EntityType.COW,h.getLevel()) {
+            @Override public void playSound(net.minecraft.sounds.SoundEvent sound,float volume,float pitch) {sounds.add(sound);}
+        };
+        for(var item:List.of(ModItems.VODKA_BOTTLE.get(),ModItems.BEER_MUG.get(),ModItems.BEER_BUCKET.get())) {
+            var stack=new ItemStack(item);sounds.clear();
+            for(int remaining=32;remaining>0;remaining--)stack.onUseTick(h.getLevel(),listener,remaining);
+            h.assertTrue(sounds.size()==6 && sounds.stream().allMatch(e->e==net.minecraft.sounds.SoundEvents.GENERIC_DRINK.value()),"six vanilla sips during use: "+item);
+            var component=stack.get(DataComponents.CONSUMABLE);
+            h.assertTrue(stack.getUseDuration(listener)==32 && !component.hasConsumeParticles(),"same duration, no food crumbs");
+            var p=player(h);p.setItemInHand(InteractionHand.MAIN_HAND,stack);
+            var result=stack.finishUsingItem(h.getLevel(),p);
+            if(item==ModItems.VODKA_BOTTLE.get())h.assertTrue(result.is(Items.GLASS_BOTTLE) && result.getCount()==1,"one empty vodka bottle");
+            else if(item==ModItems.BEER_BUCKET.get())h.assertTrue(result.is(Items.BUCKET) && result.getCount()==1,"one empty beer bucket");
+            else h.assertTrue(result.isEmpty(),"mug consumed exactly once");
+        }
         h.succeed();
     }
     @GameTest(template="radiation_empty")

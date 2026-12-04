@@ -50,10 +50,18 @@ public class AltVillagerEntity extends PathfinderMob {
     @Override protected net.minecraft.sounds.SoundEvent getHurtSound(net.minecraft.world.damagesource.DamageSource source) { return AltSounds.get("hurt"+(1+random.nextInt(3))); }
     @Override protected net.minecraft.sounds.SoundEvent getDeathSound() { return AltSounds.get("death"+(1+random.nextInt(2))); }
     @Override protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean hit) {
-        // The hand is a synchronized visual copy, not additional loot.
-        setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
-        life.dropOnDeath(level);
-        super.dropCustomDeathLoot(level, source, hit);
+        // Neither the pocket, escrow nor equipped/display items become death loot.
+        life.discardOnDeath();
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values())
+            setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+    }
+
+    @Override public boolean hurtServer(net.minecraft.server.level.ServerLevel level,
+        net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean accepted=super.hurtServer(level,source,amount);
+        if(accepted && isAlive() && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+            life.onPlayerHit(player);
+        return accepted;
     }
 
     /** Id варианта скина; синхронизируется на клиент средствами SynchedEntityData. */

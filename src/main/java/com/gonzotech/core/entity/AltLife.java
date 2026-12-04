@@ -27,12 +27,26 @@ final class AltLife {
     int radius, remaining, sleepTicks, drinkWait, drunkTicks, socialWait, nextGreeting;
     int attackWait, alertWait, roamWait, observeWait;
     UUID partner, customer, observing;
+    UUID provoker, aggressor;
+    int provocations, fearTicks;
+    long firstProvocation;
+    boolean retaliate, callAllies;
     Vec3 customerPos;
     final ArrayDeque<Long> drinks = new ArrayDeque<>();
     AltLife(AltVillagerEntity mob) { this.mob=mob; }
     void home(BlockPos p, int r) { home=p.immutable();radius=Math.max(8,Math.min(64,r));mob.restrictTo(home,radius); }
     boolean inside(Vec3 p) { return home==null || (p.x-home.getX())*(p.x-home.getX())+(p.z-home.getZ())*(p.z-home.getZ()) <= radius*radius; }
-    void say(String s) { mob.playSound(AltSounds.get(s), .8F, .95F+mob.getRandom().nextFloat()*.1F); }
+    String voice(String sound) {
+        if(drunkTicks<=0)return sound;
+        return switch(sound) {
+            case "angry" -> "drunkandangry";
+            case "happy" -> "drunkandhappy";
+            case "yes" -> "drunkyes";
+            case "no" -> "drunkno";
+            default -> sound;
+        };
+    }
+    void say(String s) { mob.playSound(AltSounds.get(voice(s)), .8F, .95F+mob.getRandom().nextFloat()*.1F); }
     private int random(int min, int max) { return min+mob.getRandom().nextInt(max-min+1); }
     void initialize() {
         if (initialized) return;
@@ -47,6 +61,8 @@ final class AltLife {
         if(attackWait>0)attackWait--;
         if(alertWait>0)alertWait--;
         if(drunkTicks>0)drunkTicks--;
+        if(provocations>0 && level.getGameTime()-firstProvocation>600) {provocations=0;provoker=null;}
+        if(fearTicks>0 && --fearTicks==0) clearProvokedReaction();
         if(sleepTicks>0) {
             sleepTicks--;mob.getNavigation().stop();mob.visual(false,sleepTicks>0);
             if(mob.tickCount%40==0) particles(level,ParticleTypes.CLOUD,1);
@@ -55,6 +71,7 @@ final class AltLife {
         mob.visual(mode==Mode.DRINK,false);
         if(drunkTicks>0 && mob.tickCount%20==0)
             level.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT,0xFF739C46),mob.getX(),mob.getEyeY(),mob.getZ(),2,.25,.15,.25,0);
+        if(fearTicks>0 && inside(mob.position()) && reactToPlayer(level))return;
         // Staggered entity queries. No world-wide searches or forced chunk loads.
         if((mob.tickCount+mob.getId())%20==0) scanThreat(level);
         LivingEntity target=mob.getTarget();
@@ -113,13 +130,65 @@ final class AltLife {
             else mob.getNavigation().stop();
         }
         if(d>=25 && d<=64 && attackWait<=0 && mob.hasLineOfSight(target)) {
-            var bottle=new AltBottleEntity(level,mob);
-            // Combat sprites are non-collectible and do not consume inventory.
-            if(mob.getRandom().nextBoolean()) bottle.setItem(new ItemStack(com.gonzotech.core.registry.ModItems.VODKA_BOTTLE.get()));
-            Vec3 delta=target.position().add(0,target.getBbHeight()*.55,0).subtract(bottle.position());
-            bottle.shoot(delta.x,delta.y+Math.sqrt(d)*.12,delta.z,1.15F,4F);
-            if(level.addFreshEntity(bottle)){attackWait=40;say("attack"+random(1,3));}
+            throwCombatBottle(level,target);
         }
+    }
+    private boolean throwCombatBottle(ServerLevel level, LivingEntity target) {
+        var bottle=new AltBottleEntity(level,mob);
+        // Combat sprites are non-collectible and never consume pocket items.
+        if(mob.getRandom().nextBoolean()) bottle.setItem(new ItemStack(com.gonzotech.core.registry.ModItems.VODKA_BOTTLE.get()));
+        Vec3 delta=target.position().add(0,target.getBbHeight()*.55,0).subtract(bottle.position());
+        bottle.shoot(delta.x,delta.y+Math.sqrt(mob.distanceToSqr(target))*.12,delta.z,1.15F,4F);
+        if(!level.addFreshEntity(bottle))return false;
+        attackWait=40;say("attack"+random(1,3));return true;
+    }
+    void onPlayerHit(ServerPlayer player) {
+        if(!player.isAlive() || player.isSpectator())return;
+        long now=mob.level().getGameTime();
+        if(!player.getUUID().equals(provoker) || provocations==0 || now-firstProvocation>600) {
+            provoker=player.getUUID();provocations=0;firstProvocation=now;
+        }
+        if(!player.getUUID().equals(aggressor)) {retaliate=false;callAllies=false;}
+        aggressor=player.getUUID();fearTicks=100;
+        // A real hit wakes the resident; interrupted exchanges settle their escrow normally.
+        sleepTicks=0;cancel();mob.visual(false,false);say("angry");
+        if(++provocations>=3) {provocations=0;retaliate=true;callAllies=true;}
+        flee(player.position(),.85);
+    }
+    private void clearProvokedReaction() {
+        aggressor=null;fearTicks=0;retaliate=false;callAllies=false;
+    }
+    private boolean reactToPlayer(ServerLevel level) {
+        var found=aggressor==null?null:level.getPlayerByUUID(aggressor);
+        if(!(found instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator() || mob.distanceToSqr(player)>32*32) {
+            clearProvokedReaction();return false;
+        }
+        mob.getLookControl().setLookAt(player,30,30);
+        double distance=mob.distanceToSqr(player);
+        if(mob.tickCount%10==0) {
+            if(distance<64)flee(player.position(),.85);
+            else mob.getNavigation().stop();
+        }
+        if(retaliate && distance>=25 && distance<=16*16 && inside(player.position())
+            && attackWait<=0 && mob.hasLineOfSight(player) && throwCombatBottle(level,player)) {
+            retaliate=false;
+            if(callAllies) {
+                callAllies=false;
+                for(var ally:level.getEntitiesOfClass(AltVillagerEntity.class,mob.getBoundingBox().inflate(16),
+                    a->a!=mob && a.isAlive() && !a.isNoAi() && !a.isInComa() && mob.distanceToSqr(a)<=16*16)) {
+                    // One independent roll per neighbor. No recursive calls or queued attacks.
+                    if(ally.life.inside(player.position()) && mob.getRandom().nextInt(100)<33)
+                        ally.life.joinRetaliation(player);
+                }
+            }
+        }
+        return true;
+    }
+    void joinRetaliation(ServerPlayer player) {
+        // Keep an existing direct victim's reaction; allies never overwrite its attacker/call.
+        if(fearTicks>0)return;
+        cancel();aggressor=player.getUUID();fearTicks=100;retaliate=true;callAllies=false;
+        say("angry");
     }
     private void move(Vec3 p,double speed) {
         if(inside(p) && mob.level().hasChunkAt(BlockPos.containing(p))) mob.getNavigation().moveTo(p.x,p.y,p.z,speed);
@@ -191,7 +260,7 @@ final class AltLife {
         socialWait=40;
         for(var other:level.getEntitiesOfClass(AltVillagerEntity.class,mob.getBoundingBox().inflate(10),a->a!=mob && a.isAlive() && !a.isNoAi())) {
             AltLife b=other.life;
-            if(b.mode!=Mode.IDLE || b.sleepTicks>0 || validThreat(other.getTarget()) || b.socialWait>0 || !inside(other.position()) || !b.inside(mob.position()) || !mob.hasLineOfSight(other))continue;
+            if(b.mode!=Mode.IDLE || b.sleepTicks>0 || b.fearTicks>0 || validThreat(other.getTarget()) || b.socialWait>0 || !inside(other.position()) || !b.inside(mob.position()) || !mob.hasLineOfSight(other))continue;
             partner=other.getUUID();b.partner=mob.getUUID();mode=b.mode=Mode.MEET;remaining=b.remaining=200;
             return true;
         }
@@ -254,7 +323,7 @@ final class AltLife {
             else {mode=Mode.OFFER;remaining=20;return;}
         } else restore();
         if(!escrow.isEmpty()) {mode=Mode.OFFER;remaining=20;return;}
-        mode=Mode.IDLE;partner=null;customer=null;customerPos=null;mob.visual(false,false);socialWait=random(300,800);
+        clearHand();mode=Mode.IDLE;partner=null;customer=null;customerPos=null;mob.visual(false,false);socialWait=random(300,800);
     }
     private boolean toss(ServerLevel level, Vec3 toward, UUID receiver, UUID player) {
         if(escrow.isEmpty())return true;
@@ -269,9 +338,8 @@ final class AltLife {
     private void particles(ServerLevel level,net.minecraft.core.particles.ParticleOptions particle,int count) {
         level.sendParticles(particle,mob.getX(),mob.getEyeY()+.2,mob.getZ(),count,.3,.15,.3,.01);
     }
-    void dropOnDeath(ServerLevel level) {
-        for(var stack:pocket.drain())mob.spawnAtLocation(level,stack);
-        if(!escrow.isEmpty()) {mob.spawnAtLocation(level,escrow);escrow=ItemStack.EMPTY;}
+    void discardOnDeath() {
+        pocket.drain();escrow=ItemStack.EMPTY;clearHand();
     }
     CompoundTag save() {
         var tag=new CompoundTag();tag.putBoolean("Initialized",initialized);pocket.save(tag,mob.registryAccess());
@@ -283,6 +351,10 @@ final class AltLife {
         if(partner!=null)tag.putUUID("Partner",partner);
         if(customer!=null)tag.putUUID("Customer",customer);
         if(customerPos!=null){tag.putDouble("CX",customerPos.x);tag.putDouble("CY",customerPos.y);tag.putDouble("CZ",customerPos.z);}
+        if(provoker!=null)tag.putUUID("Provoker",provoker);
+        if(aggressor!=null)tag.putUUID("Aggressor",aggressor);
+        tag.putInt("Provocations",provocations);tag.putLong("FirstProvocation",firstProvocation);
+        tag.putInt("FearTicks",fearTicks);tag.putBoolean("Retaliate",retaliate);tag.putBoolean("CallAllies",callAllies);
         return tag;
     }
     void load(CompoundTag tag) {
@@ -296,6 +368,12 @@ final class AltLife {
         escrow=tag.contains("Escrow",10) ? ItemStack.parse(mob.registryAccess(),tag.getCompound("Escrow")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
         partner=tag.hasUUID("Partner")?tag.getUUID("Partner"):null;customer=tag.hasUUID("Customer")?tag.getUUID("Customer"):null;
         customerPos=tag.contains("CX")?new Vec3(tag.getDouble("CX"),tag.getDouble("CY"),tag.getDouble("CZ")):null;
+        provoker=tag.hasUUID("Provoker")?tag.getUUID("Provoker"):null;
+        aggressor=tag.hasUUID("Aggressor")?tag.getUUID("Aggressor"):null;
+        provocations=provoker==null?0:Math.max(0,Math.min(2,tag.getInt("Provocations")));
+        firstProvocation=tag.getLong("FirstProvocation");
+        fearTicks=aggressor==null?0:Math.max(0,Math.min(100,tag.getInt("FearTicks")));
+        retaliate=fearTicks>0 && tag.getBoolean("Retaliate");callAllies=retaliate && tag.getBoolean("CallAllies");
         clearHand();if(mode==Mode.OFFER || mode==Mode.SOCIAL_SHOW || mode==Mode.DRINK)show();mob.visual(mode==Mode.DRINK,sleepTicks>0);
     }
 }

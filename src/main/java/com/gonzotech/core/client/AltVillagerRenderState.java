@@ -1,6 +1,5 @@
 package com.gonzotech.core.client;
 
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -13,5 +12,4 @@ public class AltVillagerRenderState extends net.minecraft.client.renderer.entity
 
     /** Скин конкретной сущности: textures/entity/alt/<имя>.png. */
     public ResourceLocation texture;
-    public boolean drinking;
 }

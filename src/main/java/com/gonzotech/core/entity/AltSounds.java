@@ -12,7 +12,7 @@ public final class AltSounds {
     static {
         for (String name : new String[]{"yes","no","confused","ambient1","ambient2","ambient3","ambient4",
             "attack1","attack2","attack3","hurt1","hurt2","hurt3","happy","angry","drunk",
-            "alcoholiccoma","trading1","trading2","death1","death2","talkingtoplayer1",
+            "drunkandangry","drunkandhappy","drunkyes","drunkno","alcoholiccoma","trading1","trading2","death1","death2","talkingtoplayer1",
             "talkingtoplayer2","talkingtoplayer3","talkingtoalt1","talkingtoalt2","talkingtoalt3"})
             EVENTS.put(name, ModSounds.sound("alt." + name));
     }

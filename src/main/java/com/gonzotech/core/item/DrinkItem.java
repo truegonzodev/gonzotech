@@ -35,7 +35,12 @@ public class DrinkItem extends Item {
     private final AlcoholDose dose;
 
     public DrinkItem(Properties properties, Item remainder, AlcoholDose dose) {
-        super(properties);
+        // ItemStack.onUseTick drives vanilla sip sounds through this component.
+        // finishUsingItem below still owns consumption, effects and containers.
+        super(properties.component(net.minecraft.core.component.DataComponents.CONSUMABLE,
+            net.minecraft.world.item.component.Consumable.builder()
+                .consumeSeconds(USE_TICKS / 20F).animation(ItemUseAnimation.DRINK)
+                .sound(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build()));
         this.remainder = remainder;
         this.dose = dose;
     }
