@@ -72,6 +72,14 @@ public class GonzoTechMod {
             com.gonzotech.core.entity.OgCreeperEntity.createAttributes().build()));
         com.gonzotech.core.entity.Excremania.register(modEventBus);
         modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(
+            com.gonzotech.core.registry.ModEntities.THELYPHONUS.get(),
+            com.gonzotech.core.entity.ThelyphonusEntity.createAttributes().build()));
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) -> event.register(
+            com.gonzotech.core.registry.ModEntities.THELYPHONUS.get(), net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            net.minecraft.world.entity.monster.Monster::checkAnyLightMonsterSpawnRules,
+            net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modEventBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) -> event.put(
             com.gonzotech.core.registry.ModEntities.BABY_CREEPER.get(),
             com.gonzotech.core.entity.BabyCreeperEntity.createAttributes().build()));
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() ->

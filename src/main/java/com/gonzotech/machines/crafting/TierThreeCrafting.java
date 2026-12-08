@@ -50,6 +50,16 @@ public final class TierThreeCrafting {
 
     /** Рецепты «Открытия 3» (показ в книге — по тиру, крафт — по тиру). */
     private static final List<String> RECIPE_IDS = List.of(
+        "gonzotech:third_uranium_reactor_valve",
+        "gonzotech:third_uranium_reactor_fuel_sheath",
+        "gonzotech:ekran",
+        "gonzotech:third_uranium_reactor_control_panel",
+        "gonzotech:third_uranium_reactor_casing",
+        "gonzotech:ekraned_copper_wire",
+        "gonzotech:ekraned_gold_wire",
+        "gonzotech:ekraned_silver_wire",
+        "gonzotech:ekraned_aluminum_wire",
+        "gonzotech:telifon",
         // Компоненты и корпуса: видны после открытия 3, но физически крафтятся всегда.
         "gonzotech:energy_module_redstone",
         "gonzotech:energy_module_aluminum",
@@ -181,6 +191,16 @@ public final class TierThreeCrafting {
 
     /** true, если предмет — «закрытый» вывод «Открытия 3» (гейт тира 3). */
     public static boolean isGatedOutput(Item item) {
+        if (item == ModItems.EKRAN.get()
+            || item == ModItems.EKRANED_COPPER_WIRE.get()
+            || item == ModItems.EKRANED_GOLD_WIRE.get()
+            || item == ModItems.EKRANED_SILVER_WIRE.get()
+            || item == ModItems.EKRANED_ALUMINUM_WIRE.get()
+            || item == ModItems.TELIFON.get()
+            || item == ModMachines.THIRD_URANIUM_REACTOR_CASING_ITEM.get()
+            || item == ModMachines.THIRD_URANIUM_REACTOR_CONTROL_PANEL_ITEM.get()
+            || item == ModMachines.THIRD_URANIUM_REACTOR_FUEL_SHEATH_ITEM.get()
+            || item == ModMachines.THIRD_URANIUM_REACTOR_VALVE_ITEM.get()) return true;
         // Physical III gate applies now; author recipes are intentionally still pending.
         if (item == ModMachines.THIRD_ACCUMULATOR_ITEM.get() || item == ModMachines.THIRD_BATTERY_ITEM.get()) return true;
         return item == ModItems.THIRD_HEAVY_DOOR_LEAD_ITEM.get()

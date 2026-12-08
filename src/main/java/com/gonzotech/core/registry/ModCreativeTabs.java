@@ -300,6 +300,13 @@ public class ModCreativeTabs {
                 output.accept(ModItems.PSEUDO_COIL.get());
                 output.accept(ModItems.COPPER_PLATE.get());
                 output.accept(ModItems.COPPER_WIRE.get());
+                output.accept(ModItems.SOUR_AMBER.get());
+                output.accept(ModItems.THELYPHONUS_CHITIN.get());
+                output.accept(ModItems.EKRAN.get());
+                output.accept(ModItems.EKRANED_COPPER_WIRE.get());
+                output.accept(ModItems.EKRANED_GOLD_WIRE.get());
+                output.accept(ModItems.EKRANED_SILVER_WIRE.get());
+                output.accept(ModItems.EKRANED_ALUMINUM_WIRE.get());
                 output.accept(ModItems.ALUMINUM_PLATE.get());
                 output.accept(ModItems.ALUMINUM_WIRE.get());
                 output.accept(ModItems.IRON_PLATE.get());
@@ -435,6 +442,7 @@ public class ModCreativeTabs {
                 output.accept(com.gonzotech.machines.registry.ModMachines.THIRD_BATTERY_ITEM.get());
                 // Яйцо призыва «альт-жителя» (автор 27.09.2026) — рядом с вёдрами и канистрой.
                 output.accept(ModItems.ALT_SPAWN_EGG.get());
+                output.accept(ModItems.THELYPHONUS_SPAWN_EGG.get());
                 output.accept(ModItems.OG_CREEPER_SPAWN_EGG.get());
                 output.accept(ModItems.BABY_CREEPER.get());
                 output.accept(ModItems.CREEPER_ROSE.get());

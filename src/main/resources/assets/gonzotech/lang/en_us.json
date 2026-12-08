@@ -1430,5 +1430,14 @@
   "toast.gonzotech.notes.title": "Scholar’s Notes",
   "toast.gonzotech.notes.count": "Pages unlocked: %s",
   "advancements.gonzotech.strange_writing.title": "Strange Sketch",
-  "advancements.gonzotech.strange_writing.description": "Study an alt resident’s sketch"
+  "advancements.gonzotech.strange_writing.description": "Study an alt resident’s sketch",
+  "entity.gonzotech.thelyphonus": "Thelyphonus",
+  "item.gonzotech.sour_amber": "Sour Amber",
+  "item.gonzotech.thelyphonus_chitin": "Thelyphonus Chitin",
+  "item.gonzotech.ekran": "Shielding Mesh",
+  "item.gonzotech.ekraned_copper_wire": "Shielded Copper Wire",
+  "item.gonzotech.ekraned_gold_wire": "Shielded Gold Wire",
+  "item.gonzotech.ekraned_silver_wire": "Shielded Silver Wire",
+  "item.gonzotech.ekraned_aluminum_wire": "Shielded Aluminum Wire",
+  "item.gonzotech.thelyphonus_spawn_egg": "Thelyphonus Spawn Egg"
 }

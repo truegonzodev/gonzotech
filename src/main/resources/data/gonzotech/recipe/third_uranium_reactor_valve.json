@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABB",
+    "CDE",
+    "ABB"
+  ],
+  "key": {
+    "A": "gonzotech:ekraned_copper_wire",
+    "B": "gonzotech:third_uranium_reactor_casing",
+    "C": "gonzotech:logic_module",
+    "D": "gonzotech:fluid_module",
+    "E": "gonzotech:stainless_steel_ingot"
+  },
+  "result": {
+    "id": "gonzotech:third_uranium_reactor_valve",
+    "count": 1
+  }
+}

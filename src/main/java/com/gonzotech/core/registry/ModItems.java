@@ -128,6 +128,16 @@ public class ModItems {
 
     // ─────────────────────── Компоненты тир-3 ───────────────────────
     // Компоненты третьей эпохи имеют JSON-рецепты; пылемер ниже — тоже (0.3.30).
+    public static final DeferredItem<Item> SOUR_AMBER = ITEMS.registerSimpleItem("sour_amber");
+    public static final DeferredItem<Item> THELYPHONUS_CHITIN = ITEMS.registerSimpleItem("thelyphonus_chitin");
+    public static final DeferredItem<Item> EKRAN = ITEMS.registerSimpleItem("ekran");
+    public static final DeferredItem<Item> EKRANED_COPPER_WIRE = ITEMS.registerSimpleItem("ekraned_copper_wire");
+    public static final DeferredItem<Item> EKRANED_GOLD_WIRE = ITEMS.registerSimpleItem("ekraned_gold_wire");
+    public static final DeferredItem<Item> EKRANED_SILVER_WIRE = ITEMS.registerSimpleItem("ekraned_silver_wire");
+    public static final DeferredItem<Item> EKRANED_ALUMINUM_WIRE = ITEMS.registerSimpleItem("ekraned_aluminum_wire");
+    public static final DeferredItem<net.minecraft.world.item.SpawnEggItem> THELYPHONUS_SPAWN_EGG =
+        ITEMS.registerItem("thelyphonus_spawn_egg", props -> new net.minecraft.world.item.SpawnEggItem(ModEntities.THELYPHONUS.get(), props));
+
     public static final DeferredItem<Item> ENERGY_MODULE = ITEMS.registerSimpleItem("energy_module");
     public static final DeferredItem<Item> LOGIC_MODULE = ITEMS.registerSimpleItem("logic_module");
     public static final DeferredItem<Item> ELECTRIC_MOTOR = ITEMS.registerSimpleItem("electric_motor");

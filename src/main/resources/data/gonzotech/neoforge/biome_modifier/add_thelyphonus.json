@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#gonzotech:thelyphonus_spawns",
+  "spawners": {
+    "type": "gonzotech:thelyphonus",
+    "weight": 20,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

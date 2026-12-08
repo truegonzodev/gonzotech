@@ -60,6 +60,12 @@ public class ModEntities {
             .clientTrackingRange(4).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE,
                 ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID,"alt_bottle"))));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.gonzotech.core.entity.ThelyphonusEntity>> THELYPHONUS =
+        ENTITIES.register("thelyphonus", () -> EntityType.Builder.of(com.gonzotech.core.entity.ThelyphonusEntity::new, MobCategory.MONSTER)
+            .sized(1.05F, .675F).eyeHeight(.4875F).clientTrackingRange(8)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE,
+                ResourceLocation.fromNamespaceAndPath(GonzoTechMod.MOD_ID, "thelyphonus"))));
+
     public static void register(IEventBus modEventBus) {
         ENTITIES.register(modEventBus);
     }

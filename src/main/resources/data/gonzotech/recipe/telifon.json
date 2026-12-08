@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "gonzotech:thelyphonus_chitin",
+    "gonzotech:dosimeter",
+    "gonzotech:uv_meter",
+    "gonzotech:dust_meter",
+    "gonzotech:speedometer",
+    "gonzotech:solar_watch",
+    "gonzotech:motherboard",
+    "gonzotech:motherboard",
+    "gonzotech:energy_module"
+  ],
+  "result": {
+    "id": "gonzotech:telifon",
+    "count": 1
+  }
+}

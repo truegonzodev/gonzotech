@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "BBB",
+    "CCC"
+  ],
+  "key": {
+    "A": "gonzotech:ekran",
+    "B": "gonzotech:rubber",
+    "C": "gonzotech:aluminum_wire"
+  },
+  "result": {
+    "id": "gonzotech:ekraned_aluminum_wire",
+    "count": 1
+  }
+}

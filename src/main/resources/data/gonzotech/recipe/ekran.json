@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    " A ",
+    "ABA"
+  ],
+  "key": {
+    "A": "minecraft:iron_bars",
+    "B": "gonzotech:steel_plate"
+  },
+  "result": {
+    "id": "gonzotech:ekran",
+    "count": 1
+  }
+}

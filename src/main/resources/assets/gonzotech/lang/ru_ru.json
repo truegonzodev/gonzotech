@@ -1430,5 +1430,14 @@
   "toast.gonzotech.notes.title": "Заметки учёного",
   "toast.gonzotech.notes.count": "Открыто страниц: %s",
   "advancements.gonzotech.strange_writing.title": "Странная зарисовка",
-  "advancements.gonzotech.strange_writing.description": "Изучите зарисовку альт-жителя"
+  "advancements.gonzotech.strange_writing.description": "Изучите зарисовку альт-жителя",
+  "entity.gonzotech.thelyphonus": "Телифон",
+  "item.gonzotech.sour_amber": "Кислый янтарь",
+  "item.gonzotech.thelyphonus_chitin": "Телифон (хитин)",
+  "item.gonzotech.ekran": "Экран",
+  "item.gonzotech.ekraned_copper_wire": "Экранированный медный провод",
+  "item.gonzotech.ekraned_gold_wire": "Экранированный золотой провод",
+  "item.gonzotech.ekraned_silver_wire": "Экранированный серебряный провод",
+  "item.gonzotech.ekraned_aluminum_wire": "Экранированный алюминиевый провод",
+  "item.gonzotech.thelyphonus_spawn_egg": "Яйцо призыва телифона"
 }
