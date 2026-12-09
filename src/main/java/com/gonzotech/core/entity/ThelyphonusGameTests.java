@@ -46,6 +46,39 @@ public final class ThelyphonusGameTests {
         h.assertTrue(victim.getTarget()==aggressor,"retaliation chooses the actual aggressor");
         h.succeed();
     }
+    @GameTest(template="thelyphonus_movement",timeoutTicks=120)
+    public static void thelyphonusUsesGroundPathsAndJumps(GameTestHelper h) {
+        // Enclosed lane: one-block platform is reachable; a three-block wall is not.
+        for(int x=0;x<=8;x++)for(int z=0;z<=8;z++)for(int y=1;y<=6;y++) {
+            boolean boundary=x==0||x==8||z==0||z==8;
+            h.setBlock(new BlockPos(x,y,z), y==1||boundary?Blocks.STONE:Blocks.AIR);
+        }
+        for(int x=5;x<=7;x++)for(int z=1;z<=7;z++)h.setBlock(new BlockPos(x,2,z),Blocks.STONE);
+        var mob=ModEntities.THELYPHONUS.get().create(h.getLevel(),EntitySpawnReason.COMMAND);
+        var start=h.absolutePos(new BlockPos(2,2,4));
+        var target=h.absolutePos(new BlockPos(6,3,4));
+        mob.moveTo(start.getX()+.5,start.getY(),start.getZ()+.5,0,0);
+        mob.setOnGround(true);
+        mob.goalSelector.getAvailableGoals().clear();
+        h.getLevel().addFreshEntity(mob);
+        h.assertTrue(mob.getNavigation().getClass()==net.minecraft.world.entity.ai.navigation.GroundPathNavigation.class,"ground navigation, no wall-climber fallback");
+        mob.setClimbing(true);
+        h.assertTrue(!mob.isClimbing()&&!mob.onClimbable(),"wall collision cannot enable climbing");
+        h.assertTrue(mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT)<1,"one-block rise requires jumping, not stepping");
+        var path=mob.getNavigation().createPath(target,0);
+        h.assertTrue(path!=null&&path.canReach(),"one-block platform has a ground path");
+        mob.getNavigation().moveTo(path,1);
+        h.runAfterDelay(60,()->{
+            h.assertTrue(mob.getX()>start.getX()+2.5&&mob.getY()>=target.getY()-.05,"actually jumps onto one-block platform");
+            mob.getNavigation().stop();
+            mob.moveTo(start.getX()+.5,start.getY(),start.getZ()+.5,0,0);
+            mob.setDeltaMovement(Vec3.ZERO);mob.setOnGround(true);
+            for(int z=1;z<=7;z++)for(int y=2;y<=4;y++)h.setBlock(new BlockPos(4,y,z),Blocks.STONE);
+            var blocked=mob.getNavigation().createPath(target,0);
+            h.assertTrue(blocked==null||!blocked.canReach(),"three-block wall cannot be climbed or routed through");
+            mob.discard();h.succeed();
+        });
+    }
     @GameTest(template="radiation_empty",timeoutTicks=200)
     public static void thelyphonusLootDoesNotDropTheInstrument(GameTestHelper h) {
         var mob=ModEntities.THELYPHONUS.get().create(h.getLevel(),EntitySpawnReason.COMMAND);
