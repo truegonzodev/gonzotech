@@ -1154,3 +1154,8 @@ JAR: `build/libs/gonzotech-0.3.354.jar`, SHA-256 `fc6fd412c2e2984175489e99877f1f
 Результат TEL356: build и runRadiationTest --offline PASS, 91/91 нативных GameTest (build/thelyphonus356-tests2.log). В первом прогоне единственный сбой был в тестовой сцене: отметка удара на нулевом тике совпадала с исходным timestamp HurtByTargetGoal; исправлен tickCount теста, production AI не менялся. Повторный полный прогон прошёл. JAR build/libs/gonzotech-0.3.356.jar, SHA-256 1afa0e40bbd191348ecf2599ed935781e6aceb906788c044d17b242f7d18c3b0. Сборка включает сохранённую пользовательскую текстуру notes_unlocked.png; этот отдельный WIP не включается в коммит TEL356.
 
 Документальные проверки: docs_structure_test PASS (29 живых документов, 233 сохранённые редакции, 75 неизменных оригиналов, 4173 source items, 69 dispositions); doc_links PASS (2272 ссылки, 0 битых). Логи build/thelyphonus356-docs.log и build/thelyphonus356-links.log. Игровая визуальная приёмка модели/UV и наблюдение естественного спавна остаются открытыми.
+
+<a id="tel357"></a>
+## TEL356 — проверка правки жвал 0.3.357
+
+gradle build --offline PASS (build/thelyphonus357-build.log). JAR build/libs/gonzotech-0.3.357.jar; SHA-256 859aa213c71d153da751aad63f00c16b79442cd2fd51a5e7340ff3cb61152591. Diff модели содержит только Y=7→9 у двух сегментов 4×4×8, геометрия/UV/повороты остальных частей неизменны. Серверные GameTest повторно не запускались для этой клиентской правки; 91/91 относятся к 0.3.356. Внешний вид требует повторной проверки автором. Пользовательская notes_unlocked.png сохранена и включена в локальную сборку, в коммит правки не входит.
