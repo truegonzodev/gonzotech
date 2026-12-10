@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tier3_infrastructure",
+  "pattern": [
+    "NRN",
+    "EAE",
+    "PGP"
+  ],
+  "key": {
+    "N": "gonzotech:nickel_plate",
+    "R": "gonzotech:rubber",
+    "E": "gonzotech:energy_module",
+    "A": "gonzotech:sulfuric_acid_bucket",
+    "P": "gonzotech:celluloid",
+    "G": "gonzotech:graphite"
+  },
+  "result": {
+    "id": "gonzotech:third_battery",
+    "count": 1
+  }
+}

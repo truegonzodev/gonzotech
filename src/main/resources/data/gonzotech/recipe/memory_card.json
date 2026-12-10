@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tier3_infrastructure",
+  "pattern": [
+    " R ",
+    "CIC",
+    " P "
+  ],
+  "key": {
+    "R": "gonzotech:rubber",
+    "C": "gonzotech:chip_1",
+    "I": "gonzotech:chip_3",
+    "P": "gonzotech:celluloid"
+  },
+  "result": {
+    "id": "gonzotech:memory_card",
+    "count": 1
+  }
+}

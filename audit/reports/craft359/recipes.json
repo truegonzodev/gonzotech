@@ -1,0 +1,419 @@
+{
+  "version": "0.3.359",
+  "author_metric": "gt_only_depth(gt_expanded_depth); vanilla items are prepared inputs. depth/expanded_depth are supplementary vanilla-expanded sensitivity, not the epoch target.",
+  "ordinary_craft_count": 463,
+  "gt_only_depth_distribution": {
+    "1": 268,
+    "2": 138,
+    "3": 32,
+    "4": 22,
+    "5": 3
+  },
+  "gt_recipe_digest": "c32293051c291ea4e03130c226958435741cf1c2eda8765af95ff63a18fcfc94",
+  "rows": [
+    {
+      "recipe": "gonzotech:plotnick",
+      "output": "gonzotech:plotnick",
+      "depth": 7,
+      "expanded_depth": 7,
+      "gt_only_depth": 4,
+      "gt_expanded_depth": 4,
+      "gt_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "gonzotech:copper_wire"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "gonzotech:copper_wire"
+      ],
+      "chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "minecraft:comparator",
+        "minecraft:redstone_torch",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "expanded_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "minecraft:comparator",
+        "minecraft:redstone_torch",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "gonzotech:motherboard"
+        ],
+        [
+          "gonzotech:stainless_steel_plate"
+        ],
+        [
+          "gonzotech:electric_motor"
+        ],
+        [
+          "gonzotech:aluminum_plate"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:third_accumulator",
+      "output": "gonzotech:third_accumulator",
+      "depth": 7,
+      "expanded_depth": 7,
+      "gt_only_depth": 4,
+      "gt_expanded_depth": 4,
+      "gt_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "gonzotech:copper_wire"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "gonzotech:copper_wire"
+      ],
+      "chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "minecraft:comparator",
+        "minecraft:redstone_torch",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "expanded_chain": [
+        "gonzotech:motherboard",
+        "gonzotech:transistor",
+        "gonzotech:logic_module",
+        "minecraft:comparator",
+        "minecraft:redstone_torch",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "gonzotech:energy_module"
+        ],
+        [
+          "gonzotech:inductive_module"
+        ],
+        [
+          "gonzotech:third_battery"
+        ],
+        [
+          "gonzotech:motherboard"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:miner_drill",
+      "output": "gonzotech:miner_drill",
+      "depth": 5,
+      "expanded_depth": 5,
+      "gt_only_depth": 4,
+      "gt_expanded_depth": 4,
+      "gt_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars"
+      ],
+      "chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars",
+        "minecraft:iron_ingot"
+      ],
+      "expanded_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars",
+        "minecraft:iron_ingot"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "gonzotech:electric_motor"
+        ],
+        [
+          "gonzotech:stainless_steel_plate"
+        ],
+        [
+          "minecraft:diamond"
+        ],
+        [
+          "gonzotech:bore_pipe"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:seismic_source",
+      "output": "gonzotech:seismic_source",
+      "depth": 5,
+      "expanded_depth": 5,
+      "gt_only_depth": 4,
+      "gt_expanded_depth": 4,
+      "gt_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars"
+      ],
+      "chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars",
+        "minecraft:iron_ingot"
+      ],
+      "expanded_chain": [
+        "gonzotech:electric_motor",
+        "gonzotech:inductive_module",
+        "gonzotech:condenser",
+        "minecraft:iron_bars",
+        "minecraft:iron_ingot"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "minecraft:piston"
+        ],
+        [
+          "gonzotech:stainless_steel_plate"
+        ],
+        [
+          "gonzotech:energy_module"
+        ],
+        [
+          "gonzotech:electric_motor"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:third_battery",
+      "output": "gonzotech:third_battery",
+      "depth": 4,
+      "expanded_depth": 4,
+      "gt_only_depth": 2,
+      "gt_expanded_depth": 2,
+      "gt_chain": [
+        "gonzotech:energy_module",
+        "gonzotech:crimson_obsidian"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:energy_module",
+        "gonzotech:crimson_obsidian"
+      ],
+      "chain": [
+        "gonzotech:energy_module",
+        "minecraft:lever",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "expanded_chain": [
+        "gonzotech:energy_module",
+        "minecraft:lever",
+        "minecraft:stick",
+        "minecraft:bamboo"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:nickel_plate"
+        ],
+        [
+          "gonzotech:rubber"
+        ],
+        [
+          "gonzotech:energy_module"
+        ],
+        [
+          "gonzotech:sulfuric_acid_bucket"
+        ],
+        [
+          "gonzotech:celluloid"
+        ],
+        [
+          "gonzotech:graphite"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:work_block",
+      "output": "gonzotech:work_block",
+      "depth": 4,
+      "expanded_depth": 4,
+      "gt_only_depth": 3,
+      "gt_expanded_depth": 3,
+      "gt_chain": [
+        "gonzotech:second_wire_node",
+        "gonzotech:second_wire",
+        "minecraft:paper"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:second_wire_node",
+        "gonzotech:second_wire",
+        "minecraft:paper"
+      ],
+      "chain": [
+        "gonzotech:second_wire_node",
+        "gonzotech:second_wire",
+        "minecraft:paper",
+        "minecraft:sugar_cane"
+      ],
+      "expanded_chain": [
+        "gonzotech:second_wire_node",
+        "gonzotech:second_wire",
+        "minecraft:paper",
+        "minecraft:sugar_cane"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:aluminum_plate"
+        ],
+        [
+          "gonzotech:second_wire_node"
+        ],
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "gonzotech:energy_module"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:geophone",
+      "output": "gonzotech:geophone",
+      "depth": 2,
+      "expanded_depth": 2,
+      "gt_only_depth": 2,
+      "gt_expanded_depth": 2,
+      "gt_chain": [
+        "gonzotech:coil",
+        "gonzotech:copper_wire"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:coil",
+        "gonzotech:copper_wire"
+      ],
+      "chain": [
+        "gonzotech:coil",
+        "gonzotech:copper_wire"
+      ],
+      "expanded_chain": [
+        "gonzotech:coil",
+        "gonzotech:copper_wire"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ],
+        [
+          "minecraft:quartz"
+        ],
+        [
+          "gonzotech:copper_wire"
+        ],
+        [
+          "gonzotech:coil"
+        ],
+        [
+          "gonzotech:stainless_steel_plate"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:bore_pipe",
+      "output": "gonzotech:bore_pipe",
+      "depth": 1,
+      "expanded_depth": 1,
+      "gt_only_depth": 1,
+      "gt_expanded_depth": 1,
+      "gt_chain": [
+        "gonzotech:steel_plate"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:steel_plate"
+      ],
+      "chain": [
+        "gonzotech:steel_plate"
+      ],
+      "expanded_chain": [
+        "gonzotech:steel_plate"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:steel_plate"
+        ]
+      ]
+    },
+    {
+      "recipe": "gonzotech:memory_card",
+      "output": "gonzotech:memory_card",
+      "depth": 1,
+      "expanded_depth": 1,
+      "gt_only_depth": 1,
+      "gt_expanded_depth": 1,
+      "gt_chain": [
+        "gonzotech:rubber"
+      ],
+      "gt_expanded_chain": [
+        "gonzotech:rubber"
+      ],
+      "chain": [
+        "gonzotech:rubber"
+      ],
+      "expanded_chain": [
+        "gonzotech:rubber"
+      ],
+      "ingredients": [
+        [
+          "gonzotech:rubber"
+        ],
+        [
+          "gonzotech:chip_1"
+        ],
+        [
+          "gonzotech:chip_3"
+        ],
+        [
+          "gonzotech:celluloid"
+        ]
+      ]
+    }
+  ]
+}

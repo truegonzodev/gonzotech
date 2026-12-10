@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tier3_infrastructure",
+  "pattern": [
+    "S S",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": "gonzotech:steel_plate"
+  },
+  "result": {
+    "id": "gonzotech:bore_pipe",
+    "count": 8
+  }
+}

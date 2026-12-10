@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tier3_infrastructure",
+  "pattern": [
+    " AW",
+    "SES"
+  ],
+  "key": {
+    "A": "gonzotech:aluminum_plate",
+    "W": "gonzotech:second_wire_node",
+    "S": "gonzotech:steel_plate",
+    "E": "gonzotech:energy_module"
+  },
+  "result": {
+    "id": "gonzotech:work_block",
+    "count": 1
+  }
+}

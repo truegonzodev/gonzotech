@@ -50,6 +50,16 @@ public final class TierThreeCrafting {
 
     /** Рецепты «Открытия 3» (показ в книге — по тиру, крафт — по тиру). */
     private static final List<String> RECIPE_IDS = List.of(
+        // CRAFT359: mining infrastructure and finite III storage.
+        "gonzotech:plotnick",
+        "gonzotech:geophone",
+        "gonzotech:seismic_source",
+        "gonzotech:miner_drill",
+        "gonzotech:work_block",
+        "gonzotech:memory_card",
+        "gonzotech:bore_pipe",
+        "gonzotech:third_battery",
+        "gonzotech:third_accumulator",
         "gonzotech:third_uranium_reactor_valve",
         "gonzotech:third_uranium_reactor_fuel_sheath",
         "gonzotech:ekran",
@@ -201,7 +211,14 @@ public final class TierThreeCrafting {
             || item == ModMachines.THIRD_URANIUM_REACTOR_CONTROL_PANEL_ITEM.get()
             || item == ModMachines.THIRD_URANIUM_REACTOR_FUEL_SHEATH_ITEM.get()
             || item == ModMachines.THIRD_URANIUM_REACTOR_VALVE_ITEM.get()) return true;
-        // Physical III gate applies now; author recipes are intentionally still pending.
+        // CRAFT359: physical III gate includes all new mining components and storage.
+        if (item == ModMachines.PLOTNICK_ITEM.get()
+            || item == ModMachines.GEOPHONE_ITEM.get()
+            || item == ModMachines.SEISMIC_SOURCE_ITEM.get()
+            || item == ModMachines.MINER_DRILL_ITEM.get()
+            || item == ModMachines.WORK_BLOCK_ITEM.get()
+            || item == ModMachines.MEMORY_CARD.get()
+            || item == ModMachines.BORE_PIPE_ITEM.get()) return true;
         if (item == ModMachines.THIRD_ACCUMULATOR_ITEM.get() || item == ModMachines.THIRD_BATTERY_ITEM.get()) return true;
         return item == ModItems.THIRD_HEAVY_DOOR_LEAD_ITEM.get()
             || item == ModItems.THIRD_HEAVY_DOOR_TUNGSTEN_ITEM.get()

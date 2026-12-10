@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tier3_infrastructure",
+  "pattern": [
+    "SES",
+    "IBI",
+    "SMS"
+  ],
+  "key": {
+    "S": "gonzotech:steel_plate",
+    "E": "gonzotech:energy_module",
+    "I": "gonzotech:inductive_module",
+    "B": "gonzotech:third_battery",
+    "M": "gonzotech:motherboard"
+  },
+  "result": {
+    "id": "gonzotech:third_accumulator",
+    "count": 1
+  }
+}
