@@ -1164,3 +1164,82 @@ gradle build --offline PASS (build/thelyphonus357-build.log). JAR build/libs/gon
 ## TEL356 — наземное движение 0.3.358
 
 build + runRadiationTest --offline PASS, 92/92 GameTest; лог build/thelyphonus358-tests2.log. Новый native-сценарий thelyphonusUsesGroundPathsAndJumps использует отдельную область 9×8×9: проверяет наземную навигацию, невозможность включить climbing, STEP_HEIGHT меньше 1, настоящий подъём моба прыжком на одноблочную площадку за 60 тиков, недостижимость цели за трёхблочной стеной. JAR build/libs/gonzotech-0.3.358.jar, SHA-256 e655891a4d8f1079510f2598f47d05b6e6f5b408cdc072c03d9ac15b88fb6bf5. Ручная игровая проверка движения ожидается. 0.3.357 модель принята автором; серверные тесты не подменяют эту приёмку. Пользовательская notes_unlocked.png включена в локальный JAR, в коммит пакета не включается.
+
+<a id="craft358"></a>
+## CRAFT358 — аудит структуры крафтов 0.3.358, 10.12.2026
+
+**Область:** исходники на базе fa4aadaa; runtime не изменён. 802 recipe JSON: 454 обычных верстачных рецепта (281 shaped + 173 shapeless), 328 печных (142 smelting + 141 blasting + 45 smoking), 12 stonecutting и 8 динамических сериализаторов GT. 454 записи дают 368 различных выходов; варианты металла считаются разными рецептами. Рецепты мира/datapack, CraftTweaker из run/scripts, сторонние моды и способы получения через торговлю/лут не подменяют исходники мода в этом анализе.
+
+**Метод:** граф обычных shaped/shapeless рецептов GT плюс vanilla 1.21.4 из локального client.jar. D=1+max глубин входов; для альтернатив и вариантов тегов берётся минимальная доступная глубина. Машинный/печной/камнерезный выход и неизвестный графу источник — граница глубины 0; это не доказательство его достижимости в survival. Для результатов пресса/химзавода/литографии заданы проверенные явные границы. Пшеница, слизь и порох помечены добываемыми ресурсами, чтобы обратная распаковка не создала ложную бесконечную цепь. Получение палки из бамбука учитывается как крафт, случайный дроп палок не используется. Нет неразрешённых ingredient-тегов и бесконечных результатов в GT-строках. Пакетные количества, время/энергия/стоимость не оцениваются. Длиннейший произвольно выбранный альтернативный путь не выдаётся за обязательную глубину. Обзор не доказывает достижимость всех ресурсных листьев и не учитывает полный процесс до границы станка.
+
+Старые расходуемые GT-станки в текущих обычных рецептах — first_electric_furnace и second_grinder; также исключены ванильные производственные рабочие блоки, например furnace. Трубы/узлы/обшивки остаются компонентами. В скобках раскрываются только расходуемые станки; постройка оборудования для производства входов никогда не прибавляется.
+
+**Основной результат по решению автора — только сборки GT:** 451 из 454 записей укладываются в 1–4, три варианта chip_soup имеют 5. Распределение: 1→266, 2→136, 3→31, 4→18, 5→3. **Справочно с раскрытием vanilla:** 417 записей имеют 1–4, 37 записей / 31 выход — 5–8; эти 37 не считаются нарушениями основной метрики. Распределение полного графа: 1→207, 2→133, 3→50, 4→27, 5→20, 6→11, 7→3, 8→3. Сравнение с будущими эпохами V+ невозможно: полные цепочки ещё не реализованы. Все 454 обычных рецепта помещаются в 3×3 (shapeless не более9 ингредиентов).
+
+| Рецепт | Основная глубина GT D(D*) | Справочно GT + vanilla |
+|---|---:|---:|
+| [first_accumulator](../src/main/resources/data/gonzotech/recipe/first_accumulator.json) | 2 | 2 |
+| [first_item_node](../src/main/resources/data/gonzotech/recipe/first_item_node.json) | 2 | 5 |
+| [logic_module](../src/main/resources/data/gonzotech/recipe/logic_module.json) | 1 | 4 |
+| [transistor](../src/main/resources/data/gonzotech/recipe/transistor.json) | 2 | 5 |
+| [chip_blank](../src/main/resources/data/gonzotech/recipe/chip_blank.json) | 3 | 6 |
+| [chip_blanky](../src/main/resources/data/gonzotech/recipe/chip_blanky.json) | 4 | 7 |
+| [chip_soup](../src/main/resources/data/gonzotech/recipe/chip_soup.json) | 5 | 8 |
+| [motherboard](../src/main/resources/data/gonzotech/recipe/motherboard.json) | 3 | 6 |
+| [telifon](../src/main/resources/data/gonzotech/recipe/telifon.json) | 4 | 7 |
+| [third_uranium_reactor_control_panel](../src/main/resources/data/gonzotech/recipe/third_uranium_reactor_control_panel.json) | 4 | 7 |
+| [third_air_cleaner](../src/main/resources/data/gonzotech/recipe/third_air_cleaner.json) | 4 | 5 |
+| [third_grinder](../src/main/resources/data/gonzotech/recipe/third_grinder.json) | 3(4) | 3 |
+| [second_nuclear_firebox](../src/main/resources/data/gonzotech/recipe/second_nuclear_firebox.json) | 2 | 2 |
+
+Особенно показательная ветка только GT: logic_module(1) → transistor(2) → chip_blank(3) → chip_blanky(4) → chip_soup(5). Если раскрыть ваниль: бамбук → палка(1) → редстоун-факел(2) → компаратор(3) → logic_module(4) → transistor(5) → chip_blank(6) → chip_blanky(7) → chip_soup(8). Таким образом «все нынешние рецепты 1–4» не подтверждается даже в мягком варианте подсчёта. Литограф не добавляется к этой цепочке, а его готовые chip_1/2/3 становятся новой производственной границей.
+
+**Проверка идеи.** В recipe JSON нет выхода chip_1/2/3. SiliconFactoryBlockEntity принимает CHIP_SOUP и выполняет травление/фотолитографию/вулканизацию; три готовых чипа выдаёт outputItem. motherboard.json использует три готовых чипа, энергомодули, транзистор, резину и целлулоид — это сборка устройства, не печать чипа из сырья. PressRecipes выпускает пластины, провода и ядра; ChemicalPlantRecipes выпускает полимеры. Катушка/индуктивный модуль/электромотор и улучшение гриндера — осмысленные сборки функциональных частей. Экранированный провод оборачивается экраном и резиной. Все 8 динамических рецептов просмотрены в AlloyEquipmentRecipe/AlloyGreatswordRecipe/HeatExchangerCellRecipe: они собирают снаряжение/теплоячейку из уже полученного custom_alloy с сохранением состава; их нельзя объявить отсутствующими по пустому JSON. Их глубина не включена в статистику 454.
+
+**Спорные места по смыслу, а не по цене:** photoresist (хромовая пыль + цианат натрия + костная мука); porcelain (шихта → сразу готовый блок); transistor (готовые ядро/пластина — достаточная активная часть или лишь материал?); sedative и rad_absorbent (ручная смесь или полноценный препарат?). Это вопросы границы условности, не доказанные ошибки и не утверждённые задания перенести их в химзавод. Заготовка/основа/суп-набор — ещё не отпечатанный чип; сам факт их крафта не нарушает запрет печати. Пылевые сплавы дают смесь для последующей плавки, а не готовый слиток. Старый архив EPOCH3-LITHOGRAPHY-PLAN-2026-09-26 прямо называет transistor дискретным элементом и logic_module сборочным промежуточным компонентом; новая памятка не даёт разрешения молча пересмотреть эти роли.
+
+Все записи выше 4 в варианте GT + vanilla:
+
+- `gonzotech:chip_soup`: 8
+- `gonzotech:chip_soup_from_gold_wire`: 8
+- `gonzotech:chip_soup_from_silver_wire`: 8
+- `gonzotech:chip_blanky`: 7
+- `gonzotech:telifon`: 7
+- `gonzotech:third_uranium_reactor_control_panel`: 7
+- `gonzotech:chip_blank`: 6
+- `gonzotech:dosimeter`: 6
+- `gonzotech:motherboard`: 6
+- `gonzotech:third_item_node`: 6
+- `gonzotech:third_pcfsoz`: 6
+- `gonzotech:third_silicon_factory`: 6
+- `gonzotech:third_silicon_factory_from_copper_wire`: 6
+- `gonzotech:third_silicon_factory_from_gold_wire`: 6
+- `gonzotech:third_silicon_factory_from_silver_wire`: 6
+- `gonzotech:third_sticky_lead_piston`: 6
+- `gonzotech:third_universal_node`: 6
+- `gonzotech:canister`: 5
+- `gonzotech:canister_from_stainless_steel`: 5
+- `gonzotech:dust_meter`: 5
+- `gonzotech:first_item_node`: 5
+- `gonzotech:first_universal_node`: 5
+- `gonzotech:second_item_node`: 5
+- `gonzotech:second_universal_node`: 5
+- `gonzotech:third_air_cleaner`: 5
+- `gonzotech:third_air_filter`: 5
+- `gonzotech:third_chemical_plant`: 5
+- `gonzotech:third_distiller`: 5
+- `gonzotech:third_fermentation_vat`: 5
+- `gonzotech:third_filler`: 5
+- `gonzotech:third_item_pipe`: 5
+- `gonzotech:third_lead_piston`: 5
+- `gonzotech:third_rectifier`: 5
+- `gonzotech:third_uranium_reactor_valve`: 5
+- `gonzotech:third_wort_kettle`: 5
+- `gonzotech:transistor`: 5
+- `gonzotech:uv_meter`: 5
+
+**Воспроизведение:** [скрипт](../audit/craft_depth358.py), [полный JSON с цепочками и SHA-256 исходных данных](../audit/reports/craft358/depths.json). Запуск: python audit/craft_depth358.py <repo> <minecraft_1.21.4_client.jar> <report.json>. Скрипт только читает рецепты и пишет указанный отчёт; это анализ зависимостей, не изменение gameplay и не GameTest. Для кода/ресурсов сохраняется прежний результат 92/92 версии 0.3.358; новый запуск игры для документационного прохода не нужен.
+
+Уточнение метрики принято: нормативные значения JSON — gt_only_depth и gt_expanded_depth, цепочки — gt_chain и gt_expanded_chain. Параметры depth/expanded_depth оставлены только для справочного варианта с ванилью. Реальный пример звёздочки: third_grinder = **3(4)** по основной методике; скобки не включают ванильные крафты. Это статическое исследование исходников, не оценка стоимости или времени игры.
+
+CRAFT358, итоговая проверка 10.12.2026: повторный запуск audit/craft_depth358.py воспроизвёл JSON-отчёт без различий. docs_structure_test.py PASS (29 живых документов, 233 снимка, 75 оригиналов, 4173 исходных пункта, 69 dispositions); doc_links.py PASS (2296 ссылок, 0 битых). Применён прежний Windows-адаптер с проверкой manifest-хэшей, архивные файлы не изменялись. Логи: build/craft358-analysis.log, build/craft358-docs.log, build/craft358-links.log. git diff --check PASS. Сборка и GameTest заново не запускались: игровые исходники и рецепты в этом проходе не менялись.
